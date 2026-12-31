@@ -26,7 +26,15 @@ CREATE TABLE IF NOT EXISTS blogs (
   upstream_state TEXT NOT NULL DEFAULT 'unlisted',
   upstream_fail  TEXT NOT NULL DEFAULT '',
   first_seen     TEXT NOT NULL,
-  updated_at     TEXT NOT NULL
+  updated_at     TEXT NOT NULL,
+  etag           TEXT NOT NULL DEFAULT '',
+  last_modified  TEXT NOT NULL DEFAULT '',
+  last_ok_at     TEXT NOT NULL DEFAULT '',
+  last_crawl_at  TEXT NOT NULL DEFAULT '',
+  next_fetch_at  TEXT NOT NULL DEFAULT '',
+  fail_count     INTEGER NOT NULL DEFAULT 0,
+  fail_since     TEXT NOT NULL DEFAULT '',
+  crawl_error    TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS blog_overrides (
@@ -91,7 +99,57 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, fmt.Errorf("初始化表结构失败: %w", err)
 	}
+	if err := migrate(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("迁移表结构失败: %w", err)
+	}
 	return &Store{db: db}, nil
+}
+
+// migrate 为已有数据库补齐新增的抓取相关列（SQLite 的 ADD COLUMN 不支持 IF NOT EXISTS）。
+func migrate(db *sql.DB) error {
+	rows, err := db.Query(`PRAGMA table_info(blogs)`)
+	if err != nil {
+		return err
+	}
+	cols := map[string]bool{}
+	for rows.Next() {
+		var cid int
+		var name, typ string
+		var notnull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &typ, &notnull, &dflt, &pk); err != nil {
+			rows.Close()
+			return err
+		}
+		cols[name] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	alters := []struct{ name, ddl string }{
+		{"etag", `ALTER TABLE blogs ADD COLUMN etag TEXT NOT NULL DEFAULT ''`},
+		{"last_modified", `ALTER TABLE blogs ADD COLUMN last_modified TEXT NOT NULL DEFAULT ''`},
+		{"last_ok_at", `ALTER TABLE blogs ADD COLUMN last_ok_at TEXT NOT NULL DEFAULT ''`},
+		{"last_crawl_at", `ALTER TABLE blogs ADD COLUMN last_crawl_at TEXT NOT NULL DEFAULT ''`},
+		{"next_fetch_at", `ALTER TABLE blogs ADD COLUMN next_fetch_at TEXT NOT NULL DEFAULT ''`},
+		{"fail_count", `ALTER TABLE blogs ADD COLUMN fail_count INTEGER NOT NULL DEFAULT 0`},
+		{"fail_since", `ALTER TABLE blogs ADD COLUMN fail_since TEXT NOT NULL DEFAULT ''`},
+		{"crawl_error", `ALTER TABLE blogs ADD COLUMN crawl_error TEXT NOT NULL DEFAULT ''`},
+	}
+	for _, a := range alters {
+		if cols[a.name] {
+			continue
+		}
+		if _, err := db.Exec(a.ddl); err != nil {
+			return err
+		}
+	}
+	if _, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_posts_blog_time ON posts(blog_id, published_at)`); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (s *Store) Close() error { return s.db.Close() }
@@ -221,7 +279,7 @@ func (s *Store) Apply(rows []model.CSVRow, statuses map[string]model.UpstreamSta
 // ListBlogs 返回全部博客（含本地覆盖层）。
 func (s *Store) ListBlogs() ([]model.Blog, error) {
 	rows, err := s.db.Query(`
-		SELECT b.id, b.url_key, b.name, b.url, b.feed_url, b.tags_raw, b.source, b.upstream_state, b.upstream_fail, b.first_seen, b.updated_at,
+		SELECT b.id, b.url_key, b.name, b.url, b.feed_url, b.tags_raw, b.source, b.upstream_state, b.upstream_fail, b.first_seen, b.updated_at, b.last_ok_at, b.crawl_error,
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='name'), ''),
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='tags'), ''),
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='hidden'), '0')
@@ -234,7 +292,7 @@ func (s *Store) ListBlogs() ([]model.Blog, error) {
 	for rows.Next() {
 		var b model.Blog
 		var hidden string
-		if err := rows.Scan(&b.ID, &b.URLKey, &b.Name, &b.URL, &b.FeedURL, &b.TagsRaw, &b.Source, &b.UpstreamState, &b.FailReason, &b.FirstSeen, &b.UpdatedAt,
+		if err := rows.Scan(&b.ID, &b.URLKey, &b.Name, &b.URL, &b.FeedURL, &b.TagsRaw, &b.Source, &b.UpstreamState, &b.FailReason, &b.FirstSeen, &b.UpdatedAt, &b.LastOkAt, &b.CrawlError,
 			&b.OverrideName, &b.OverrideTags, &hidden); err != nil {
 			return nil, err
 		}

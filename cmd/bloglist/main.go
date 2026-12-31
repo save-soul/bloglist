@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"bloglist/internal/crawler"
 	"bloglist/internal/export"
 	"bloglist/internal/store"
 	"bloglist/internal/upstream"
@@ -29,6 +30,15 @@ func main() {
 	siteDir := fs.String("site", "site", "Astro 站点目录")
 	csvURL := fs.String("csv", upstream.CSVURL, "上游 blogs-original.csv 地址")
 	readmeURL := fs.String("readme", upstream.ReadmeURL, "上游 README.md 地址")
+	crawlLimit := fs.Int("limit", 0, "crawl：本次最多抓取多少个到期博客（0 表示不限）")
+	concurrency := fs.Int("concurrency", 16, "crawl：并发抓取数")
+	timeout := fs.Duration("timeout", 12*time.Second, "crawl：单个请求超时")
+	includeDead := fs.Bool("dead", false, "crawl：同时抓取上游标记为疑似失效的博客")
+	only := fs.String("only", "", "crawl：只抓取指定 url_key（域名）")
+	addName := fs.String("name", "", "add：博客名称")
+	addURL := fs.String("url", "", "add：博客地址")
+	addFeed := fs.String("feed", "", "add：RSS 地址")
+	addTags := fs.String("tags", "", "add：标签，分号分隔")
 	_ = fs.Parse(args)
 
 	var err error
@@ -39,8 +49,14 @@ func main() {
 		err = runExport(*dbPath, *siteDir)
 	case "stats":
 		err = runStats(*dbPath)
+	case "crawl":
+		err = runCrawl(*dbPath, *siteDir, crawler.Options{
+			Concurrency: *concurrency, Timeout: *timeout, Limit: *crawlLimit, IncludeDead: *includeDead, Only: *only, ProgressEvery: 100,
+		})
+	case "add":
+		err = runAdd(*dbPath, *siteDir, *addName, *addURL, *addFeed, *addTags)
 	default:
-		err = fmt.Errorf("未知子命令 %q（可用：sync / export / stats）", cmd)
+		err = fmt.Errorf("未知子命令 %q（可用：sync / crawl / add / export / stats）", cmd)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "错误:", err)
@@ -118,6 +134,58 @@ func runSync(dbPath, siteDir, csvURL, readmeURL string) error {
 	}
 	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d / 其他 %d），%d 个标签，OPML %d 条 → %s\n",
 		exp.Blogs, exp.Active, exp.Dead, exp.Other, exp.Tags, exp.OPML, filepath.ToSlash(siteDir))
+	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），最新列表 %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Latest)
+	return nil
+}
+
+func runCrawl(dbPath, siteDir string, opts crawler.Options) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	fmt.Printf("开始抓取到期博客（并发 %d，超时 %s）…\n", opts.Concurrency, opts.Timeout)
+	rep, err := crawler.Run(context.Background(), s, opts)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("抓取完成: 到期 %d · 成功 %d（其中 304 未修改 %d）· 失败 %d · 新文章 %d · 耗时 %s\n",
+		rep.Due, rep.OK, rep.NotModified, rep.Failed, rep.NewPosts, rep.Duration.Round(time.Second))
+	if len(rep.Failures) > 0 {
+		fmt.Println("失败示例:")
+		for _, f := range rep.Failures {
+			fmt.Println("  -", f)
+		}
+	}
+	exp, err := export.Export(s, siteDir, time.Now().UTC().Format(time.RFC3339))
+	if err != nil {
+		return err
+	}
+	fmt.Printf("导出完成: %d 个博客，文章 %d 篇（已抓取 %d 个博客），最新列表 %d 条\n", exp.Blogs, exp.Posts, exp.CrawledBlogs, exp.Latest)
+	return nil
+}
+
+func runAdd(dbPath, siteDir, name, rawURL, feedURL, tags string) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	now := time.Now().UTC().Format(time.RFC3339)
+	id, created, err := s.AddLocal(name, rawURL, feedURL, tags, now)
+	if err != nil {
+		return err
+	}
+	if created {
+		fmt.Printf("已添加本地收录 #%d：%s（%s）\n", id, name, rawURL)
+	} else {
+		fmt.Printf("已存在相同域名的条目 #%d，未做修改：%s\n", id, rawURL)
+	}
+	exp, err := export.Export(s, siteDir, now)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("导出完成: %d 个博客（活跃 %d），文章 %d 篇\n", exp.Blogs, exp.Active, exp.Posts)
 	return nil
 }
 
@@ -133,6 +201,7 @@ func runExport(dbPath, siteDir string) error {
 	}
 	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d / 其他 %d），%d 个标签，OPML %d 条\n",
 		exp.Blogs, exp.Active, exp.Dead, exp.Other, exp.Tags, exp.OPML)
+	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），最新列表 %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Latest)
 	return nil
 }
 

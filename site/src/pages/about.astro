@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { UPSTREAM_REPO, SITE_TITLE } from '../consts';
 import { blogs, activeBlogs, deadBlogs, generatedAt, formatDateTime } from '../lib/data';
+import { totalPosts, crawledBlogs } from '../lib/posts';
 import { tagGroups } from '../lib/tags';
 ---
 
@@ -46,15 +47,25 @@ import { tagGroups } from '../lib/tags';
       </ul>
       <p>
         目前共收录 {blogs.length} 个博客，其中活跃 {activeBlogs.length} 个、疑似失效 {deadBlogs.length} 个，共
-        {tagGroups.length} 个标签；最近一次数据同步于 {formatDateTime(generatedAt)}。
+        {tagGroups.length} 个标签；已抓取 {totalPosts} 篇文章（覆盖 {crawledBlogs} 个博客），最近一次数据同步于
+        {formatDateTime(generatedAt)}。
+      </p>
+    </section>
+
+    <section>
+      <h2>文章抓取</h2>
+      <p>
+        同步工具会单独运行 RSS 抓取器，按博客的活跃程度分级抓取（30 天内有更新的每小时、一年内的每 4
+        小时、其余每天），带 ETag / Last-Modified 条件请求与失败退避。抓到的文章显示在
+        <a href="/latest/">最新文章</a>页和各博客详情页，不会因文章被挤出 RSS 而丢失。
       </p>
     </section>
 
     <section>
       <h2>技术与隐私</h2>
       <p>
-        同步工具用 Go 编写（SQLite 作为单一事实源），站点由 Astro 构建为纯静态页面，可以直接部署在 Cloudflare
-        Pages、Vercel 或任何静态托管上。页面不使用 Cookie、不加载统计脚本，也没有任何外部字体或图片请求。
+        同步与抓取工具用 Go 编写（SQLite 作为单一事实源），站点由 Astro 构建为纯静态页面，可以直接部署在
+        Cloudflare Pages、Vercel 或任何静态托管上。页面不使用 Cookie、不加载统计脚本，也没有任何外部字体或图片请求。
       </p>
     </section>
 

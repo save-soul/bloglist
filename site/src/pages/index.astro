@@ -11,6 +11,7 @@ import {
   formatDateTime,
 } from '../lib/data';
 import { tagGroups } from '../lib/tags';
+import { totalPosts } from '../lib/posts';
 
 const ordered = [...activeBlogs, ...deadBlogs, ...otherBlogs];
 const topTags = tagGroups.slice(0, 18);
@@ -26,6 +27,7 @@ const topTags = tagGroups.slice(0, 18);
         <span><strong>{activeBlogs.length}</strong> 活跃</span>
         <span><strong>{deadBlogs.length}</strong> 疑似失效</span>
         <span><strong>{tagGroups.length}</strong> 标签</span>
+        {totalPosts > 0 && <span><strong>{totalPosts}</strong> 篇文章</span>}
         <span>同步于 {formatDateTime(generatedAt)}</span>
       </p>
     </section>

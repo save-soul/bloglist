@@ -138,6 +138,7 @@
     <outline text="Garan no dou" title="Garan no dou" type="rss" xmlUrl="https://blog.ibireme.com/feed/" htmlUrl="https://blog.ibireme.com/"></outline>
     <outline text="Gary&#39;s Blog" title="Gary&#39;s Blog" type="rss" xmlUrl="https://garymeng.com/feed/" htmlUrl="https://garymeng.com/"></outline>
     <outline text="GeekPlux" title="GeekPlux" type="rss" xmlUrl="https://geekplux.com/atom.xml" htmlUrl="https://geekplux.com"></outline>
+    <outline text="Geo Qiao" title="Geo Qiao" type="rss" xmlUrl="https://geoqiao.me/atom.xml" htmlUrl="https://geoqiao.me/"></outline>
     <outline text="Gim&#39;s Ink" title="Gim&#39;s Ink" type="rss" xmlUrl="https://gim.ink/api/blog/rss" htmlUrl="https://gim.ink/"></outline>
     <outline text="Gin的个人博客" title="Gin的个人博客" type="rss" xmlUrl="https://xygin.vercel.app/feed.xml" htmlUrl="https://xygin.vercel.app/"></outline>
     <outline text="Gogei 的静默日志" title="Gogei 的静默日志" type="rss" xmlUrl="https://blog.gogei.top/atom.xml" htmlUrl="https://blog.gogei.top/"></outline>

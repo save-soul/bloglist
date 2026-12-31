@@ -29,7 +29,31 @@ type UpstreamStatus struct {
 	FailReason string
 }
 
-// Blog 是 blogs 表的一行，附带本地 override 后的结果。
+// CrawlTarget 是一次抓取任务的输入：到期且需要抓取的博客及其缓存字段。
+type CrawlTarget struct {
+	ID           int64
+	URLKey       string
+	Name         string
+	URL          string
+	FeedURL      string
+	ETag         string
+	LastModified string
+	State        string
+	FailCount    int
+	FailSince    string
+	NextFetchAt  string
+}
+
+// Post 是 posts 表的一行（从 RSS/Atom 解析出的文章条目）。
+type Post struct {
+	BlogID      int64
+	URLKey      string // 条目去重键：guid 或链接的哈希
+	Title       string
+	URL         string
+	PublishedAt string // RFC3339 UTC；无法解析时为空
+	FetchedAt   string // RFC3339 UTC
+}
+
 type Blog struct {
 	ID            int64
 	URLKey        string
@@ -42,6 +66,8 @@ type Blog struct {
 	FailReason    string
 	FirstSeen     string
 	UpdatedAt     string
+	LastOkAt      string
+	CrawlError    string
 
 	// 本地覆盖层（blog_overrides）
 	OverrideName string

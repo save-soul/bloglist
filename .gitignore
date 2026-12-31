@@ -11,3 +11,6 @@
 site/node_modules/
 site/dist/
 site/.astro/
+
+# 工作区本地记录
+.workbuddy/

@@ -1,5 +1,5 @@
-// Package export 把 SQLite 中的博客数据导出为站点可消费的静态文件：
-// site/src/data/blogs.json 与 site/public/feed.opml。
+// Package export 把 SQLite 中的博客与文章导出为站点可消费的静态文件：
+// site/src/data/blogs.json、posts.json、blogPosts.json 与 site/public/feed.opml。
 package export
 
 import (
@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 
 	"bloglist/internal/model"
@@ -19,31 +20,57 @@ import (
 	"bloglist/internal/upstream"
 )
 
-const UpstreamRepo = "https://github.com/timqian/chinese-independent-blogs"
+const (
+	UpstreamRepo = "https://github.com/timqian/chinese-independent-blogs"
+	maxLatest    = 300
+	maxPerBlog   = 8
+)
 
 type siteBlog struct {
-	ID         int64    `json:"id"`
-	Slug       string   `json:"slug"`
-	Name       string   `json:"name"`
-	URL        string   `json:"url"`
-	Host       string   `json:"host"`
-	Feed       string   `json:"feed,omitempty"`
-	Tags       []string `json:"tags"`
-	Status     string   `json:"status"`
-	FailReason string   `json:"failReason,omitempty"`
-	Source     string   `json:"source"`
-	FirstSeen  string   `json:"firstSeen"`
+	ID           int64    `json:"id"`
+	Slug         string   `json:"slug"`
+	Name         string   `json:"name"`
+	URL          string   `json:"url"`
+	Host         string   `json:"host"`
+	Feed         string   `json:"feed,omitempty"`
+	Tags         []string `json:"tags"`
+	Status       string   `json:"status"`
+	FailReason   string   `json:"failReason,omitempty"`
+	Source       string   `json:"source"`
+	FirstSeen    string   `json:"firstSeen"`
+	LastOkAt     string   `json:"lastOkAt,omitempty"`
+	LatestPostAt string   `json:"latestPostAt,omitempty"`
+	CrawlError   string   `json:"crawlError,omitempty"`
+}
+
+type postBrief struct {
+	Title       string `json:"title"`
+	URL         string `json:"url"`
+	PublishedAt string `json:"publishedAt"`
+}
+
+type latestPost struct {
+	BlogSlug    string `json:"blogSlug"`
+	Blog        string `json:"blog"`
+	Title       string `json:"title"`
+	URL         string `json:"url"`
+	PublishedAt string `json:"publishedAt"`
+	FetchedAt   string `json:"fetchedAt"`
+	Date        string `json:"date"`
 }
 
 // Report 是导出结果的简要统计。
 type Report struct {
-	Blogs  int
-	Active int
-	Dead   int
-	Other  int
-	Feed   int
-	Tags   int
-	OPML   int
+	Blogs        int
+	Active       int
+	Dead         int
+	Other        int
+	Feed         int
+	Tags         int
+	OPML         int
+	Posts        int
+	CrawledBlogs int
+	Latest       int
 }
 
 // Export 生成站点数据文件。
@@ -53,12 +80,24 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 	if err != nil {
 		return rep, err
 	}
+	posts, err := s.AllPosts()
+	if err != nil {
+		return rep, err
+	}
+	now, _ := time.Parse(time.RFC3339, generatedAt)
+	if now.IsZero() {
+		now = time.Now().UTC()
+	}
 
 	usedSlugs := map[string]bool{}
 	items := make([]siteBlog, 0, len(blogs))
+	indexByID := map[int64]int{}
 	tagSet := map[string]struct{}{}
 
 	for _, b := range blogs {
+		if b.Hidden {
+			continue
+		}
 		name := b.Name
 		if v := strings.TrimSpace(b.OverrideName); v != "" {
 			name = v
@@ -66,9 +105,6 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		tagsRaw := b.TagsRaw
 		if v := strings.TrimSpace(b.OverrideTags); v != "" {
 			tagsRaw = v
-		}
-		if b.Hidden {
-			continue
 		}
 		tags := upstream.SplitTags(tagsRaw)
 		if tags == nil {
@@ -86,6 +122,11 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 			status = "dead"
 		case model.StateRemoved:
 			status = "removed"
+		default:
+			// 本地收录且上游尚未列出：视为活跃，进入默认列表与 OPML。
+			if b.Source == model.SourceLocal {
+				status = "active"
+			}
 		}
 
 		host := b.URLKey
@@ -107,6 +148,10 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		default:
 			rep.Other++
 		}
+		if strings.TrimSpace(b.LastOkAt) != "" {
+			rep.CrawledBlogs++
+		}
+		indexByID[b.ID] = len(items)
 		items = append(items, siteBlog{
 			ID:         b.ID,
 			Slug:       slug,
@@ -119,12 +164,78 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 			FailReason: strings.TrimSpace(b.FailReason),
 			Source:     b.Source,
 			FirstSeen:  b.FirstSeen,
+			LastOkAt:   strings.TrimSpace(b.LastOkAt),
+			CrawlError: strings.TrimSpace(b.CrawlError),
 		})
 	}
 	rep.Blogs = len(items)
 	rep.Tags = len(tagSet)
+	rep.Posts = len(posts)
 
-	if err := writeJSON(filepath.Join(siteDir, "src", "data", "blogs.json"), generatedAt, items); err != nil {
+	// 文章按有效时间倒序：优先发布时间（拒绝明显超前于当前时间的异常值），否则用抓取时间。
+	eff := make([]time.Time, len(posts))
+	for i, p := range posts {
+		eff[i] = effectiveTime(p, now)
+	}
+	order := make([]int, len(posts))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(a, b int) bool {
+		ta, tb := eff[order[a]], eff[order[b]]
+		if !ta.Equal(tb) {
+			return ta.After(tb)
+		}
+		return posts[order[a]].BlogID < posts[order[b]].BlogID
+	})
+
+	latest := make([]latestPost, 0, maxLatest)
+	byBlog := map[string][]postBrief{}
+	latestByBlog := map[int64]time.Time{}
+	for _, idx := range order {
+		p := posts[idx]
+		pos, ok := indexByID[p.BlogID]
+		if !ok {
+			continue // 隐藏的博客不导出文章
+		}
+		b := items[pos]
+		if t := eff[idx]; t.After(latestByBlog[p.BlogID]) {
+			latestByBlog[p.BlogID] = t
+		}
+		if len(byBlog[b.Slug]) < maxPerBlog {
+			byBlog[b.Slug] = append(byBlog[b.Slug], postBrief{Title: p.Title, URL: p.URL, PublishedAt: p.PublishedAt})
+		}
+		if len(latest) < maxLatest {
+			date := ""
+			if !eff[idx].IsZero() {
+				date = eff[idx].UTC().Format("2006-01-02")
+			}
+			latest = append(latest, latestPost{
+				BlogSlug:    b.Slug,
+				Blog:        b.Name,
+				Title:       p.Title,
+				URL:         p.URL,
+				PublishedAt: p.PublishedAt,
+				FetchedAt:   p.FetchedAt,
+				Date:        date,
+			})
+		}
+	}
+	for id, t := range latestByBlog {
+		if pos, ok := indexByID[id]; ok {
+			items[pos].LatestPostAt = t.UTC().Format(time.RFC3339)
+		}
+	}
+	rep.Latest = len(latest)
+
+	srcDir := filepath.Join(siteDir, "src", "data")
+	if err := writeBlogs(filepath.Join(srcDir, "blogs.json"), generatedAt, items); err != nil {
+		return rep, err
+	}
+	if err := writePosts(filepath.Join(srcDir, "posts.json"), generatedAt, len(posts), rep.CrawledBlogs, latest); err != nil {
+		return rep, err
+	}
+	if err := writeBlogPosts(filepath.Join(srcDir, "blogPosts.json"), byBlog); err != nil {
 		return rep, err
 	}
 	n, err := writeOPML(filepath.Join(siteDir, "public", "feed.opml"), items)
@@ -135,7 +246,19 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 	return rep, nil
 }
 
-func writeJSON(path, generatedAt string, items []siteBlog) error {
+func effectiveTime(p model.Post, now time.Time) time.Time {
+	if p.PublishedAt != "" {
+		if t, err := time.Parse(time.RFC3339, p.PublishedAt); err == nil && !t.After(now.Add(48*time.Hour)) {
+			return t.UTC()
+		}
+	}
+	if t, err := time.Parse(time.RFC3339, p.FetchedAt); err == nil {
+		return t.UTC()
+	}
+	return time.Time{}
+}
+
+func writeBlogs(path, generatedAt string, items []siteBlog) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -159,6 +282,43 @@ func writeJSON(path, generatedAt string, items []siteBlog) error {
 	}
 	buf.WriteString("  ]\n}\n")
 	return os.WriteFile(path, buf.Bytes(), 0o644)
+}
+
+func writePosts(path, generatedAt string, total, crawled int, latest []latestPost) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	var buf bytes.Buffer
+	buf.WriteString("{\n")
+	fmt.Fprintf(&buf, "  \"generatedAt\": %s,\n", mustJSON(generatedAt))
+	fmt.Fprintf(&buf, "  \"totalPosts\": %d,\n", total)
+	fmt.Fprintf(&buf, "  \"crawledBlogs\": %d,\n", crawled)
+	buf.WriteString("  \"latest\": [\n")
+	for i, it := range latest {
+		line, err := json.Marshal(it)
+		if err != nil {
+			return err
+		}
+		buf.WriteString("    ")
+		buf.Write(line)
+		if i < len(latest)-1 {
+			buf.WriteString(",")
+		}
+		buf.WriteString("\n")
+	}
+	buf.WriteString("  ]\n}\n")
+	return os.WriteFile(path, buf.Bytes(), 0o644)
+}
+
+func writeBlogPosts(path string, byBlog map[string][]postBrief) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	b, err := json.Marshal(byBlog)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(b, '\n'), 0o644)
 }
 
 func mustJSON(v any) string {
