@@ -1,14 +1,14 @@
 import type { APIRoute } from 'astro';
 import { blogs, generatedAt } from '../lib/data';
-import { tagGroups } from '../lib/tags';
-import { SITE_URL, MIN_TAG_BLOGS } from '../consts';
+import { SITE_URL, BLOG_FRESH_DAYS } from '../consts';
 
-// 构建时生成 /sitemap.xml。只主动提交「值得收录」的页面，避免把大量薄内容 / 分页链接
-// 一股脑推给搜索引擎：
-//   - 核心页：首页、/latest/（仅第 1 页）、/tags/、/submit/、/about/
-//   - 标签页：仅博客数 >= MIN_TAG_BLOGS 的标签（更少的标签页 noindex,follow）
-//   - 博客页：仅 state 为 active 的博客（疑似失效的博客页仍可访问并站内可抓取，但不主动提交）
-//   - 不含 /latest/page/N/（N >= 2）：这些页已 noindex,follow，靠上一页 / 下一页链接被发现
+// 构建时生成 /sitemap.xml。sitemap 是「内容目录」而非「网址列表」，只主动提交值得收录的页面：
+//   - 核心入口：首页、/latest/、/tags/、/submit/、/about/
+//   - 博客页：仅「活跃且最近一篇文章在 BLOG_FRESH_DAYS 天内」的博客
+// 不提交：
+//   - 所有标签页（列表页，靠 /tags/ 与站内链接发现；薄标签页本身已 noindex,follow）
+//   - /latest/page/2/ 起的深分页（已 noindex,follow，靠上一页 / 下一页链接发现）
+//   - 疑似失效、长期未更新或无文章的博客页（仍可访问、可被抓取，只是不主动推送）
 // lastmod 按页面实际内容计算（博客页取最近抓取 / 文章日期，标签页取组内最新）。
 
 interface Entry {
@@ -40,6 +40,13 @@ function escapeXml(s: string): string {
 export const GET: APIRoute = () => {
   const base = SITE_URL.replace(/\/+$/, '');
   const generatedDay = day(generatedAt);
+  const now = Date.parse(generatedAt);
+  const freshCutoff = now - BLOG_FRESH_DAYS * 24 * 60 * 60 * 1000;
+  const isFresh = (b: (typeof blogs)[number]): boolean => {
+    if (b.status !== 'active' || !b.latestPostAt) return false;
+    const t = Date.parse(b.latestPostAt);
+    return Number.isFinite(t) && t >= freshCutoff;
+  };
 
   const blogLast = new Map(
     blogs.map((b) => [
@@ -48,12 +55,6 @@ export const GET: APIRoute = () => {
     ])
   );
   const newestDay = latestDay([...blogLast.values(), generatedDay]);
-  const tagLast = new Map(
-    tagGroups.map((g) => [
-      g.slug,
-      latestDay(g.blogs.map((b) => blogLast.get(b.slug))),
-    ])
-  );
 
   const entries: Entry[] = [
     { loc: '/', priority: '1.0', lastmod: newestDay },
@@ -62,12 +63,8 @@ export const GET: APIRoute = () => {
     { loc: '/submit/', priority: '0.4' },
     { loc: '/about/', priority: '0.3' },
   ];
-  for (const g of tagGroups) {
-    if (g.blogs.length < MIN_TAG_BLOGS) continue;
-    entries.push({ loc: `/tags/${g.slug}/`, priority: '0.5', lastmod: tagLast.get(g.slug) });
-  }
   for (const b of blogs) {
-    if (b.status !== 'active') continue;
+    if (!isFresh(b)) continue;
     entries.push({ loc: `/b/${b.slug}/`, priority: '0.6', lastmod: blogLast.get(b.slug) });
   }
 

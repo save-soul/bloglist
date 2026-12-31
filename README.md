@@ -11,7 +11,7 @@
 - **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页、标签总览与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
 - **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 时间线导出全部分片并静态分页（每页 60 篇）；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
 - **自动化运营**：GitHub Actions 定时 `sync` / `crawl` / `review pull` 并自动提交数据（SQLite 通过 Actions 缓存持久化，有实质变化才提交）；Actions 页面手动 Run workflow 在线审核投稿（按 Issue 编号通过 / 拒绝并回复关闭）。
-- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 只提交精选页面，薄内容标签页与时间线深分页 `noindex,follow`。
+- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 只提交 5 个核心入口 + 近 365 天有文章的活跃博客页（当前 824 条），薄内容标签页与时间线深分页 `noindex,follow`。
 
 ## 目录结构
 
@@ -35,7 +35,7 @@ site/                   Astro 静态站
   src/lib/seo.ts        站点级 SEO 常量与 JSON-LD 构造工具
   src/pages/submit.astro 投稿页（表单生成 Issue / 复制内容）
   src/pages/404.astro   自定义 404 页（noindex）
-  src/pages/sitemap.xml.ts 构建时生成 /sitemap.xml（标签与博客页 slug 与路由同源，按页输出 lastmod）
+  src/pages/sitemap.xml.ts 构建时生成 /sitemap.xml（只收核心入口 + 近 365 天有文章的活跃博客页，按页输出 lastmod）
   src/data/blogs.json   生成产物（需提交）
   src/data/posts.json   生成产物（需提交，时间线元信息）
   src/data/posts/       生成产物（需提交，shard-XXXX.json 全量时间线分片）
@@ -205,14 +205,14 @@ cd site && npm run build
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表（活跃且有 RSS 的博客，含本地收录）。
 - `feed.xml`：站点级 RSS 2.0，聚合最新 100 篇文章（标题、原文链接、发布时间、所属博客及站内博客页 `source`）；隐藏博客与无有效链接的条目不会进入。站点所有页面 `<head>` 带 RSS autodiscovery，页脚与 `/latest/` 也有订阅入口。
-- `sitemap.xml`：由 Astro 在构建时生成，只主动提交精选页面——首页、`/latest/`、`/tags/`、`/submit/`、`/about/` 5 个核心页 + 博客数 ≥ 3 的标签页（190）+ 活跃博客页（1259），共 1454 条；薄标签页（< 3 个博客）与时间线深分页（`/latest/page/2/` 起）不提交，疑似失效的博客页仍可访问、可被抓取但不主动提交。`robots.txt` 指向它。
+- `sitemap.xml`：由 Astro 在构建时生成，按「内容目录而非网址列表」的思路只主动提交——5 个核心入口（`/`、`/latest/`、`/tags/`、`/submit/`、`/about/`）+ 活跃且最近一篇文章在 `BLOG_FRESH_DAYS`（365 天，见 `consts.ts`）内的博客页（当前 819），共 824 条。不提交：全部标签页（列表页，靠 `/tags/` 与站内链接发现）、`/latest/page/2/` 起的时间线深分页、疑似失效 / 长期未更新 / 尚无文章的博客页（仍可访问、可被抓取，只是不主动推送）。`robots.txt` 指向它。
 
 ### SEO 与分享
 
 - `<head>` 统一输出 title / description / canonical / robots（默认 `index,follow,max-image-preview:large`）、Open Graph（`og:locale`、`og:image` 1200×630 默认分享图 `/og.png`）与 Twitter Card（`summary_large_image`）。以下页面为 `noindex,follow` 且不输出 canonical 与 JSON-LD：404 页、博客数少于 `MIN_TAG_BLOGS`（默认 3，见 `consts.ts`）的薄标签页、`/latest/page/2/` 起的时间线深分页——保留链接让爬虫继续发现内容，但避免大量近似重复页进入索引。
 - JSON-LD（Schema.org）构建期内联：首页输出 `WebSite`（含 `?q={search_term_string}` 的 SearchAction）+ `Organization` + `CollectionPage`；博客、标签、最新文章、投稿、关于页输出 `WebPage` / `CollectionPage` / `AboutPage` + `BreadcrumbList`；标签页与时间线附加 `ItemList`（标签页取前 60 个，时间线取当前页 60 篇）。
 - 首页搜索支持 `/?q=关键词` 直达，输入时同步到地址栏，可作为 SearchAction 目标。
-- `sitemap.xml` 每条 URL 带 `lastmod`：博客页取最近文章 / 最近成功抓取 / 首次收录的日期，标签页取组内最新日期；`/latest/` 与首页取全站最新日期；`/submit/` 与 `/about/` 省略 `lastmod`。
+- `sitemap.xml` 每条 URL 带 `lastmod`：博客页取最近文章 / 最近成功抓取 / 首次收录的日期；`/latest/` 与首页取全站最新日期；`/submit/` 与 `/about/` 省略 `lastmod`。
 - 图标与标志：`favicon.svg` 为标志源文件（墨色圆角方块内，纸白与暖赭两条路在中间汇合、向上延伸为同一条路，取「同路」之意）；页头、`apple-touch-icon`（`icon-192.png`）、Organization logo（`icon-512.png`）与分享图 `og.png` 均由它派生。
 
 ## 后续计划（P4）

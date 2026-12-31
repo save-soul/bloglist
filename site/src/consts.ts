@@ -18,3 +18,6 @@ export const PAGE_SIZE = 60;
 
 // 标签页可索引门槛：少于该博客数的标签页视为薄内容（noindex,follow，不进 sitemap）。
 export const MIN_TAG_BLOGS = 3;
+
+// 博客详情页进 sitemap 的新鲜度门槛：活跃且最近一篇文章在 N 天内（参考同类目录站只推活跃博客）。
+export const BLOG_FRESH_DAYS = 365;
