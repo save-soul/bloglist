@@ -1,4 +1,4 @@
-// bloglist 是博客列表站点的数据工具：从上游拉取名单、合并进 SQLite、导出站点数据。
+// bloglist 是博客列表站点的数据工具：从上游拉取名单、合并进 SQLite、抓取文章、管理投稿与覆盖、导出站点数据。
 package main
 
 import (
@@ -10,58 +10,161 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 
 	"bloglist/internal/crawler"
 	"bloglist/internal/export"
+	"bloglist/internal/model"
 	"bloglist/internal/store"
+	"bloglist/internal/submission"
 	"bloglist/internal/upstream"
 )
 
-func main() {
-	cmd := "sync"
-	args := os.Args[1:]
-	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		cmd, args = args[0], args[1:]
-	}
-	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
-	dbPath := fs.String("db", "data/blogs.db", "SQLite 数据库路径")
-	siteDir := fs.String("site", "site", "Astro 站点目录")
-	csvURL := fs.String("csv", upstream.CSVURL, "上游 blogs-original.csv 地址")
-	readmeURL := fs.String("readme", upstream.ReadmeURL, "上游 README.md 地址")
-	crawlLimit := fs.Int("limit", 0, "crawl：本次最多抓取多少个到期博客（0 表示不限）")
-	concurrency := fs.Int("concurrency", 16, "crawl：并发抓取数")
-	timeout := fs.Duration("timeout", 12*time.Second, "crawl：单个请求超时")
-	includeDead := fs.Bool("dead", false, "crawl：同时抓取上游标记为疑似失效的博客")
-	only := fs.String("only", "", "crawl：只抓取指定 url_key（域名）")
-	addName := fs.String("name", "", "add：博客名称")
-	addURL := fs.String("url", "", "add：博客地址")
-	addFeed := fs.String("feed", "", "add：RSS 地址")
-	addTags := fs.String("tags", "", "add：标签，分号分隔")
-	_ = fs.Parse(args)
+const (
+	defaultDB   = "data/blogs.db"
+	defaultSite = "site"
+)
 
-	var err error
-	switch cmd {
-	case "sync":
-		err = runSync(*dbPath, *siteDir, *csvURL, *readmeURL)
-	case "export":
-		err = runExport(*dbPath, *siteDir)
-	case "stats":
-		err = runStats(*dbPath)
-	case "crawl":
-		err = runCrawl(*dbPath, *siteDir, crawler.Options{
-			Concurrency: *concurrency, Timeout: *timeout, Limit: *crawlLimit, IncludeDead: *includeDead, Only: *only, ProgressEvery: 100,
-		})
-	case "add":
-		err = runAdd(*dbPath, *siteDir, *addName, *addURL, *addFeed, *addTags)
-	default:
-		err = fmt.Errorf("未知子命令 %q（可用：sync / crawl / add / export / stats）", cmd)
-	}
-	if err != nil {
+func main() {
+	if err := dispatch(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "错误:", err)
 		os.Exit(1)
 	}
+}
+
+func dispatch(args []string) error {
+	cmd := "sync"
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		cmd, args = args[0], args[1:]
+	}
+	switch cmd {
+	case "sync":
+		fs := flag.NewFlagSet("sync", flag.ContinueOnError)
+		db := fs.String("db", defaultDB, "SQLite 数据库路径")
+		site := fs.String("site", defaultSite, "Astro 站点目录")
+		csvURL := fs.String("csv", upstream.CSVURL, "上游 blogs-original.csv 地址")
+		readmeURL := fs.String("readme", upstream.ReadmeURL, "上游 README.md 地址")
+		if err := fs.Parse(args); err != nil {
+			return err
+		}
+		return runSync(*db, *site, *csvURL, *readmeURL)
+	case "export":
+		db, site, err := parseCommon("export", args)
+		if err != nil {
+			return err
+		}
+		return runExport(*db, *site)
+	case "stats":
+		db, err := parseDBOnly("stats", args)
+		if err != nil {
+			return err
+		}
+		return runStats(*db)
+	case "crawl":
+		fs := flag.NewFlagSet("crawl", flag.ContinueOnError)
+		db := fs.String("db", defaultDB, "SQLite 数据库路径")
+		site := fs.String("site", defaultSite, "Astro 站点目录")
+		limit := fs.Int("limit", 0, "本次最多抓取多少个到期博客（0 表示不限）")
+		concurrency := fs.Int("concurrency", 16, "并发抓取数")
+		timeout := fs.Duration("timeout", 12*time.Second, "单个请求超时")
+		includeDead := fs.Bool("dead", false, "同时抓取上游标记为疑似失效的博客")
+		only := fs.String("only", "", "只抓取指定 url_key（域名）")
+		if err := fs.Parse(args); err != nil {
+			return err
+		}
+		return runCrawl(*db, *site, crawler.Options{
+			Concurrency: *concurrency, Timeout: *timeout, Limit: *limit, IncludeDead: *includeDead, Only: *only, ProgressEvery: 100,
+		})
+	case "add":
+		fs := flag.NewFlagSet("add", flag.ContinueOnError)
+		db := fs.String("db", defaultDB, "SQLite 数据库路径")
+		site := fs.String("site", defaultSite, "Astro 站点目录")
+		name := fs.String("name", "", "博客名称")
+		rawURL := fs.String("url", "", "博客地址")
+		feed := fs.String("feed", "", "RSS 地址")
+		tags := fs.String("tags", "", "标签，分号分隔")
+		if err := fs.Parse(args); err != nil {
+			return err
+		}
+		return runAdd(*db, *site, *name, *rawURL, *feed, *tags)
+	case "submit":
+		fs := flag.NewFlagSet("submit", flag.ContinueOnError)
+		db := fs.String("db", defaultDB, "SQLite 数据库路径")
+		name := fs.String("name", "", "博客名称")
+		rawURL := fs.String("url", "", "博客地址")
+		feed := fs.String("feed", "", "RSS 地址")
+		tags := fs.String("tags", "", "标签，分号分隔")
+		contact := fs.String("contact", "", "投稿人联系方式（可选）")
+		note := fs.String("note", "", "备注（可选）")
+		if err := fs.Parse(args); err != nil {
+			return err
+		}
+		return runSubmit(*db, *name, *rawURL, *feed, *tags, *contact, *note)
+	case "review":
+		return dispatchReview(args)
+	case "override":
+		return dispatchOverride(args)
+	default:
+		return fmt.Errorf("未知子命令 %q（可用：sync / crawl / add / submit / review / override / export / stats）", cmd)
+	}
+}
+
+func parseCommon(name string, args []string) (db, site *string, err error) {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	db = fs.String("db", defaultDB, "SQLite 数据库路径")
+	site = fs.String("site", defaultSite, "Astro 站点目录")
+	if err := fs.Parse(args); err != nil {
+		return nil, nil, err
+	}
+	return db, site, nil
+}
+
+func parseDBOnly(name string, args []string) (db *string, err error) {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	db = fs.String("db", defaultDB, "SQLite 数据库路径")
+	if err := fs.Parse(args); err != nil {
+		return nil, err
+	}
+	return db, nil
+}
+
+// splitAction 取出子命令后的第一个动作词；若省略动作（直接跟 flag）则用默认动作。
+func splitAction(args []string, def string, known ...string) (action string, rest []string) {
+	if len(args) == 0 {
+		return def, nil
+	}
+	for _, k := range known {
+		if args[0] == k {
+			return k, args[1:]
+		}
+	}
+	if strings.HasPrefix(args[0], "-") {
+		return def, args
+	}
+	return "", args
+}
+
+func parseSubmissionID(args []string) (int64, error) {
+	if len(args) != 1 {
+		return 0, fmt.Errorf("请提供投稿编号（例如：review approve 3）")
+	}
+	s := strings.TrimPrefix(strings.TrimSpace(args[0]), "#")
+	id, err := strconv.ParseInt(s, 10, 64)
+	if err != nil || id <= 0 {
+		return 0, fmt.Errorf("无效的投稿编号: %q", args[0])
+	}
+	return id, nil
+}
+
+func fmtTime(iso string) string {
+	t, err := time.Parse(time.RFC3339, iso)
+	if err != nil {
+		return iso
+	}
+	return t.UTC().Format("2006-01-02 15:04 UTC")
 }
 
 func runSync(dbPath, siteDir, csvURL, readmeURL string) error {
@@ -189,6 +292,379 @@ func runAdd(dbPath, siteDir, name, rawURL, feedURL, tags string) error {
 	return nil
 }
 
+func runSubmit(dbPath, name, rawURL, feedURL, tags, contact, note string) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	now := time.Now().UTC().Format(time.RFC3339)
+	id, created, err := s.CreateSubmission(model.Submission{
+		Name: name, URL: rawURL, FeedURL: feedURL, Tags: tags, Contact: contact, Note: note,
+	}, now)
+	if err != nil {
+		return err
+	}
+	if created {
+		fmt.Printf("已记录投稿 #%d（待审核）：%s（%s）\n", id, strings.TrimSpace(name), strings.TrimSpace(rawURL))
+		fmt.Printf("查看队列：bloglist review list；通过：bloglist review approve %d\n", id)
+	} else {
+		fmt.Printf("已存在待审核的同域名投稿 #%d，未重复记录\n", id)
+	}
+	return nil
+}
+
+func dispatchReview(args []string) error {
+	action, rest := splitAction(args, "list", "list", "approve", "reject", "pull")
+	if action == "" {
+		return fmt.Errorf("未知 review 动作 %q（可用：list / approve / reject / pull）", args[0])
+	}
+	fs := flag.NewFlagSet("review "+action, flag.ContinueOnError)
+	db := fs.String("db", defaultDB, "SQLite 数据库路径")
+	site := fs.String("site", defaultSite, "Astro 站点目录（approve 通过后自动导出）")
+	status := fs.String("status", "pending", "list：筛选状态 pending / approved / rejected / all")
+	note := fs.String("note", "", "reject：拒绝原因（必填）")
+	repo := fs.String("repo", "", "pull：GitHub 仓库 owner/name")
+	token := fs.String("token", "", "pull：GitHub Token（默认读取环境变量 GITHUB_TOKEN）")
+	label := fs.String("label", "submission", "pull：投稿标签")
+	limit := fs.Int("limit", 100, "pull：最多处理的投稿 Issue 数")
+	apiBase := fs.String("api", "https://api.github.com", "pull：GitHub API 地址（调试用）")
+	if err := fs.Parse(rest); err != nil {
+		return err
+	}
+	switch action {
+	case "list":
+		return runReviewList(*db, *status)
+	case "approve":
+		id, err := parseSubmissionID(fs.Args())
+		if err != nil {
+			return err
+		}
+		return runReviewApprove(*db, *site, id)
+	case "reject":
+		id, err := parseSubmissionID(fs.Args())
+		if err != nil {
+			return err
+		}
+		return runReviewReject(*db, id, *note)
+	case "pull":
+		tok := *token
+		if tok == "" {
+			tok = os.Getenv("GITHUB_TOKEN")
+		}
+		return runReviewPull(*db, *repo, tok, *label, *apiBase, *limit)
+	}
+	return nil
+}
+
+var submissionStatusLabel = map[string]string{
+	model.SubmissionPending:  "待审核",
+	model.SubmissionApproved: "已通过",
+	model.SubmissionRejected: "已拒绝",
+}
+
+func runReviewList(dbPath, status string) error {
+	status = strings.ToLower(strings.TrimSpace(status))
+	if status == "" {
+		status = "all"
+	}
+	switch status {
+	case "pending", "approved", "rejected", "all":
+	default:
+		return fmt.Errorf("未知状态 %q（可用：pending / approved / rejected / all）", status)
+	}
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	subs, err := s.ListSubmissions(status)
+	if err != nil {
+		return err
+	}
+	if len(subs) == 0 {
+		if status == "pending" {
+			fmt.Println("没有待审核的投稿。")
+		} else {
+			fmt.Println("没有符合条件的投稿。")
+		}
+		return nil
+	}
+	for _, sub := range subs {
+		label := submissionStatusLabel[sub.Status]
+		if label == "" {
+			label = sub.Status
+		}
+		fmt.Printf("#%d  [%s]  提交于 %s", sub.ID, label, fmtTime(sub.CreatedAt))
+		if sub.IssueNumber > 0 {
+			fmt.Printf("  GitHub Issue #%d", sub.IssueNumber)
+		}
+		fmt.Println()
+		fmt.Printf("    名称: %s\n", sub.Name)
+		fmt.Printf("    地址: %s\n", sub.URL)
+		if sub.FeedURL != "" {
+			fmt.Printf("    RSS : %s\n", sub.FeedURL)
+		}
+		if sub.Tags != "" {
+			fmt.Printf("    标签: %s\n", sub.Tags)
+		}
+		if sub.Contact != "" {
+			fmt.Printf("    联系: %s\n", sub.Contact)
+		}
+		if sub.Note != "" {
+			fmt.Printf("    备注: %s\n", sub.Note)
+		}
+		if sub.Status != model.SubmissionPending {
+			fmt.Printf("    审核: %s", fmtTime(sub.ReviewedAt))
+			switch sub.Status {
+			case model.SubmissionApproved:
+				fmt.Printf(" → 博客 #%d", sub.BlogID)
+				if sub.ReviewNote != "" {
+					fmt.Printf("（%s）", sub.ReviewNote)
+				}
+			case model.SubmissionRejected:
+				if sub.ReviewNote != "" {
+					fmt.Printf("  原因: %s", sub.ReviewNote)
+				}
+			}
+			fmt.Println()
+		}
+		fmt.Println()
+	}
+	return nil
+}
+
+func runReviewApprove(dbPath, siteDir string, id int64) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	now := time.Now().UTC().Format(time.RFC3339)
+	blogID, created, err := s.ApproveSubmission(id, now)
+	if err != nil {
+		return err
+	}
+	if created {
+		fmt.Printf("已通过投稿 #%d → 新建本地收录博客 #%d\n", id, blogID)
+		exp, err := export.Export(s, siteDir, now)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("导出完成: %d 个博客（活跃 %d），文章 %d 篇\n", exp.Blogs, exp.Active, exp.Posts)
+		return nil
+	}
+	fmt.Printf("已通过投稿 #%d → 域名已存在（博客 #%d），未新建条目\n", id, blogID)
+	fmt.Println("如需调整名称/标签/RSS，可运行：bloglist override set -url-key <域名> -name \"...\" -tags \"...\"")
+	return nil
+}
+
+func runReviewReject(dbPath string, id int64, note string) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	now := time.Now().UTC().Format(time.RFC3339)
+	if err := s.RejectSubmission(id, note, now); err != nil {
+		return err
+	}
+	fmt.Printf("已拒绝投稿 #%d：%s\n", id, strings.TrimSpace(note))
+	return nil
+}
+
+func runReviewPull(dbPath, repo, token, label, apiBase string, limit int) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	client := &http.Client{Timeout: 30 * time.Second}
+	fmt.Printf("拉取 %s 的 open issues 中的投稿…\n", repo)
+	issues, err := submission.FetchSubmissionIssues(ctx, client, submission.FetchOptions{
+		APIBase: apiBase, Repo: repo, Token: token, Label: label, Limit: limit,
+	})
+	if err != nil {
+		return err
+	}
+	if len(issues) == 0 {
+		fmt.Println("没有发现投稿类 Issue（标题以 [收录] 开头或带 submission 标签）。")
+		return nil
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	imported, existing := 0, 0
+	var invalid []string
+	for _, issue := range issues {
+		f, perr := submission.ParseIssueBody(issue.Body)
+		if perr != nil {
+			invalid = append(invalid, fmt.Sprintf("#%d: %v", issue.Number, perr))
+			continue
+		}
+		_, created, cerr := s.CreateSubmission(model.Submission{
+			Name: f.Name, URL: f.URL, FeedURL: f.FeedURL, Tags: f.Tags,
+			Contact: f.Contact, Note: f.Note, IssueNumber: int64(issue.Number),
+		}, now)
+		if cerr != nil {
+			invalid = append(invalid, fmt.Sprintf("#%d: %v", issue.Number, cerr))
+			continue
+		}
+		if created {
+			imported++
+			fmt.Printf("  + Issue #%d → %s（%s）\n", issue.Number, f.Name, f.URL)
+		} else {
+			existing++
+		}
+	}
+	fmt.Printf("导入完成: 新增 %d · 已存在 %d · 无效 %d\n", imported, existing, len(invalid))
+	if len(invalid) > 0 {
+		fmt.Println("无效或跳过的 Issue:")
+		for _, it := range invalid {
+			fmt.Println("  -", it)
+		}
+	}
+	if imported > 0 {
+		fmt.Println("运行 bloglist review list 查看并审核。")
+	}
+	return nil
+}
+
+func dispatchOverride(args []string) error {
+	action, rest := splitAction(args, "list", "list", "set", "clear")
+	if action == "" {
+		return fmt.Errorf("未知 override 动作 %q（可用：list / set / clear）", args[0])
+	}
+	fs := flag.NewFlagSet("override "+action, flag.ContinueOnError)
+	db := fs.String("db", defaultDB, "SQLite 数据库路径")
+	site := fs.String("site", defaultSite, "Astro 站点目录（set / clear 后自动导出）")
+	urlKey := fs.String("url-key", "", "博客域名（如 example.com）或地址")
+	name := fs.String("name", "", "set：覆盖名称")
+	tags := fs.String("tags", "", "set：覆盖标签，分号分隔")
+	feed := fs.String("feed", "", "set：覆盖 RSS 地址")
+	hidden := fs.String("hidden", "", "set：是否隐藏（true / false）")
+	field := fs.String("field", "all", "clear：要清除的字段 name / tags / feed / hidden / all")
+	if err := fs.Parse(rest); err != nil {
+		return err
+	}
+	switch action {
+	case "list":
+		return runOverrideList(*db)
+	case "set":
+		provided := map[string]bool{}
+		fs.Visit(func(f *flag.Flag) {
+			switch f.Name {
+			case "name", "tags", "feed", "hidden":
+				provided[f.Name] = true
+			}
+		})
+		values := map[string]string{}
+		if provided["name"] {
+			values["name"] = *name
+		}
+		if provided["tags"] {
+			values["tags"] = *tags
+		}
+		if provided["feed"] {
+			values["feed"] = *feed
+		}
+		if provided["hidden"] {
+			values["hidden"] = *hidden
+		}
+		return runOverrideSet(*db, *site, *urlKey, values)
+	case "clear":
+		return runOverrideClear(*db, *site, *urlKey, *field)
+	}
+	return nil
+}
+
+func runOverrideList(dbPath string) error {
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	ovs, err := s.ListOverrides()
+	if err != nil {
+		return err
+	}
+	if len(ovs) == 0 {
+		fmt.Println("没有本地覆盖记录。")
+		return nil
+	}
+	var lastID int64
+	for _, o := range ovs {
+		if o.BlogID != lastID {
+			fmt.Printf("#%d  %s  （%s）\n", o.BlogID, o.URLKey, o.BlogName)
+			lastID = o.BlogID
+		}
+		fmt.Printf("    %-6s = %s  （更新于 %s）\n", o.Field, o.Value, fmtTime(o.UpdatedAt))
+	}
+	return nil
+}
+
+func runOverrideSet(dbPath, siteDir, urlKey string, values map[string]string) error {
+	if strings.TrimSpace(urlKey) == "" {
+		return fmt.Errorf("请用 -url-key 指定博客域名")
+	}
+	if len(values) == 0 {
+		return fmt.Errorf("请至少指定一个要覆盖的字段：-name / -tags / -feed / -hidden")
+	}
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	now := time.Now().UTC().Format(time.RFC3339)
+	blogID, normalized, err := s.SetOverrides(urlKey, values, now)
+	if err != nil {
+		return err
+	}
+	keys := make([]string, 0, len(normalized))
+	for k := range normalized {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s=%s", k, normalized[k]))
+	}
+	fmt.Printf("已设置博客 #%d（%s）的覆盖：%s\n", blogID, strings.TrimSpace(urlKey), strings.Join(parts, "，"))
+	exp, err := export.Export(s, siteDir, now)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d），OPML %d 条\n", exp.Blogs, exp.Active, exp.Dead, exp.OPML)
+	return nil
+}
+
+func runOverrideClear(dbPath, siteDir, urlKey, field string) error {
+	if strings.TrimSpace(urlKey) == "" {
+		return fmt.Errorf("请用 -url-key 指定博客域名")
+	}
+	s, err := store.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	now := time.Now().UTC().Format(time.RFC3339)
+	removed, err := s.ClearOverride(urlKey, field, now)
+	if err != nil {
+		return err
+	}
+	if removed == 0 {
+		fmt.Printf("%s 没有需要清除的覆盖（字段：%s）\n", strings.TrimSpace(urlKey), field)
+		return nil
+	}
+	fmt.Printf("已清除 %s 的 %d 条覆盖（字段：%s）\n", strings.TrimSpace(urlKey), removed, field)
+	exp, err := export.Export(s, siteDir, now)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d），OPML %d 条\n", exp.Blogs, exp.Active, exp.Dead, exp.OPML)
+	return nil
+}
+
 func runExport(dbPath, siteDir string) error {
 	s, err := store.Open(dbPath)
 	if err != nil {
@@ -217,7 +693,7 @@ func runStats(dbPath string) error {
 	}
 	fmt.Printf("博客总数 %d（活跃 %d · 疑似失效 %d · 未列出 %d · 已移除 %d · 本地收录 %d）\n",
 		sum.Total, sum.Active, sum.Dead, sum.Unlisted, sum.Removed, sum.Local)
-	fmt.Printf("文章 %d · 投稿 %d\n", sum.Posts, sum.Submissions)
+	fmt.Printf("文章 %d · 投稿 %d（待审核 %d）\n", sum.Posts, sum.Submissions, sum.PendingSubs)
 	return nil
 }
 

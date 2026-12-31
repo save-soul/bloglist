@@ -1,0 +1,53 @@
+name: 投稿收录
+description: 推荐一个中文独立博客，审核后收录到站点目录
+title: "[收录] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢投稿！请先确认：这是独立域名或个人站点、提供可用的 RSS，并且近期仍在更新。
+        通过审核后条目会出现在目录、最新文章与 OPML 中。如果只是想更正已有条目，请在正文里说明原域名。
+  - type: input
+    id: name
+    attributes:
+      label: 博客名称
+      placeholder: "例如：某某的博客"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 博客地址
+      placeholder: "https://example.com"
+    validations:
+      required: true
+  - type: input
+    id: feed
+    attributes:
+      label: RSS 地址
+      description: 留空表示暂无 RSS；没有 RSS 的博客不会被抓取文章，但仍可收录到目录
+      placeholder: "https://example.com/feed.xml"
+  - type: input
+    id: tags
+    attributes:
+      label: 标签
+      description: 用分号或逗号分隔，2–4 个即可
+      placeholder: "编程;生活;随笔"
+  - type: input
+    id: contact
+    attributes:
+      label: 联系方式（可选）
+      description: 邮箱或社交账号，仅用于审核沟通，不会公开
+  - type: textarea
+    id: note
+    attributes:
+      label: 备注（可选）
+      description: 如有需要补充说明的，例如 RSS 地址变更历史
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我确认该博客为个人独立站点，且提供的地址可以公开访问
+          required: true

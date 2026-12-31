@@ -28,6 +28,7 @@ const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · 中文
           <a href="/">博客</a>
           <a href="/latest/">最新</a>
           <a href="/tags/">标签</a>
+          <a href="/submit/">投稿</a>
           <a href="/about/">关于</a>
         </nav>
       </div>
@@ -45,7 +46,7 @@ const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · 中文
         </p>
         <p>
           数据同步于 {formatDateTime(generatedAt)} · 共收录 {blogs.length} 个博客，其中活跃 {activeBlogs.length} 个 ·
-          <a href="/feed.opml">下载 OPML</a>
+          <a href="/feed.opml">下载 OPML</a> · <a href="/submit/">投稿收录</a>
         </p>
       </div>
     </footer>
@@ -140,6 +141,39 @@ const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · 中文
   }
   nav a:hover {
     color: var(--fg);
+  }
+  .more-btn {
+    display: block;
+    margin: 22px auto 0;
+    padding: 8px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .more-btn:hover {
+    color: var(--fg);
+    border-color: var(--muted);
+  }
+  .more-btn[hidden] {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .site-head .wrap {
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .brand {
+      font-size: 17px;
+    }
+    nav {
+      gap: 12px;
+      font-size: 13px;
+    }
   }
   main {
     min-height: 60vh;

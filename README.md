@@ -1,26 +1,30 @@
 # 独立博客导航（bloglist）
 
 从 [timqian/chinese-independent-blogs](https://github.com/timqian/chinese-independent-blogs) 每日同步名单的中文独立博客目录站。
-数据层自持（SQLite 单一事实源），站点是纯静态页面；已具备 RSS 抓取与本地收录能力。
+数据层自持（SQLite 单一事实源），站点是纯静态页面；已具备 RSS 抓取、本地收录、投稿审核与本地覆盖能力。
 
 当前进度：
 - **P0 目录站**：上游同步 + 列表/标签/详情页 + 搜索筛选 + OPML 导出。
 - **P1 文章与本地收录**：RSS 抓取器（条件请求、分级频率、失败退避）→ 「最新」页与博客详情页文章列表；`add` 命令写入 `source = local`。
+- **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
 
 ## 目录结构
 
 ```
-cmd/bloglist/           Go CLI：sync、crawl、add、export、stats
+cmd/bloglist/           Go CLI：sync、crawl、add、submit、review、override、export、stats
 internal/model/         共享数据结构
 internal/upstream/      上游 CSV / README 解析、URL 归一化、标签拆分
-internal/store/         SQLite 建表与迁移、快照记录、合并规则、抓取状态与文章
+internal/store/         SQLite 建表与迁移、快照记录、合并规则、抓取状态、投稿审核、覆盖层
 internal/feed/          RSS 2.0 / Atom / RDF 解析（含 GBK 等编码与脏字符容错）
 internal/crawler/       并发抓取：条件请求、分级频率、失败退避、文章入库
+internal/submission/    投稿 Issue 正文解析与 GitHub API 拉取
 internal/export/        导出 site/src/data/*.json 与 site/public/feed.opml
+.github/ISSUE_TEMPLATE/ GitHub Issue 表单模板（submit-blog.yml 投稿）
 data/blogs.db           SQLite 单一事实源（gitignored，注意备份）
 data/snapshots/         上游原始文件快照，仅内容变化时写入（gitignored）
 site/                   Astro 静态站
-  src/consts.ts         站点名、标语、描述（改名改这里）
+  src/consts.ts         站点名、标语、描述、投稿仓库/邮箱（改名与投稿配置改这里）
+  src/pages/submit.astro 投稿页（表单生成 Issue / 复制内容）
   src/data/blogs.json   生成产物（需提交）
   src/data/posts.json   生成产物（需提交）
   src/data/blogPosts.json 生成产物（需提交）
@@ -54,9 +58,17 @@ npx astro preview        # http://localhost:4321
 | `go run ./cmd/bloglist crawl -limit 20 -only ruanyifeng.com` | 只抓前 N 个 / 指定域名的到期博客（调试用） |
 | `go run ./cmd/bloglist crawl -dead` | 连上游标记为疑似失效的博客一起抓（默认只抓活跃与本地收录） |
 | `go run ./cmd/bloglist add -name "名称" -url "https://..." -feed "https://.../feed" -tags "标签A;标签B"` | 新增一条本地收录（`source = local`），上游已有同域名时不重复添加 |
+| `go run ./cmd/bloglist submit -name "名称" -url "https://..." -feed "..." -tags "..." -contact "..." -note "..."` | 手动记录一条待审核投稿（写入 `submissions`，不直接上线） |
+| `go run ./cmd/bloglist review list -status pending` | 查看投稿队列（`-status` 可选 `pending` / `approved` / `rejected` / `all`） |
+| `go run ./cmd/bloglist review approve 3` | 通过投稿：新域名新建 `source = local` 博客并自动导出；域名已存在则只关联 |
+| `go run ./cmd/bloglist review reject 3 -note "原因"` | 拒绝投稿，必须填写拒绝原因 |
+| `go run ./cmd/bloglist review pull -repo owner/name` | 拉取仓库 open issues 中的投稿并写入队列；Token 默认读环境变量 `GITHUB_TOKEN`，也可用 `-token` |
+| `go run ./cmd/bloglist override list` | 列出本地覆盖记录 |
+| `go run ./cmd/bloglist override set -url-key example.com -name "名称" -tags "a;b" -feed "https://.../feed" -hidden true` | 设置名称 / 标签 / RSS / 隐藏的本地覆盖（可只传其中若干项），自动导出 |
+| `go run ./cmd/bloglist override clear -url-key example.com -field name` | 清除覆盖，`-field all` 或不传则清除该博客的全部覆盖 |
 | `go run ./cmd/bloglist export` | 不联网，按现有数据库重新导出 |
-| `go run ./cmd/bloglist stats` | 查看数据库内的数量统计 |
-| `go test ./...` | 解析、合并规则、抓取器（含条件请求与退避）的测试 |
+| `go run ./cmd/bloglist stats` | 查看数据库内的数量统计（含待审核投稿数） |
+| `go test ./...` | 解析、合并规则、抓取器、投稿审核与覆盖层的测试 |
 
 ### 抓取策略
 
@@ -67,6 +79,21 @@ npx astro preview        # http://localhost:4321
 - `crawl` 本身只处理「已到期」的博客，可以放心地每 10–30 分钟跑一次（crontab / 计划任务）。
 - 文章按 guid（缺省用链接）哈希去重，保存在 `posts` 表，不会因文章被挤出 RSS 而丢失。
 
+### 投稿与审核
+
+1. 投稿人在站点的 [`/submit/`](site/src/pages/submit.astro) 填写名称、地址、RSS、标签与联系方式：配置 `SITE_REPO` 后「在 GitHub 上提交」会打开新建 Issue 页面（标题 `[收录] 名称`，正文为 `### 字段` 格式，已预填）；没有 GitHub 账号时可复制投稿内容或通过 `CONTACT_EMAIL` 邮件投稿。
+2. 拉取 Issue：`go run ./cmd/bloglist review pull -repo owner/name`（`GITHUB_TOKEN` 可选但建议设置以避免限速）。它会读取仓库的 open issues，按「标题以 `[收录]` / `【收录】` 开头，或带 `submission` 标签」筛选，排除 PR，解析正文写入 `submissions`；同一 Issue 只导入一次，同一域名的待审核投稿不会重复创建。
+3. 审核：`review list` 查看队列，`review approve <id>` 通过，`review reject <id> -note "原因"` 拒绝（原因必填）。
+   - 通过时若域名不存在 → 新建 `source = local` 的博客并自动导出；
+   - 域名已存在（上游或本地已有）→ 只把投稿关联到已有条目，不覆盖字段；如需修正名称/标签/RSS，再用 `override set`。
+4. `.github/ISSUE_TEMPLATE/submit-blog.yml` 提供了 GitHub 原生的投稿表单，与站点表单字段一致，`review pull` 两种都能解析。
+
+### 本地覆盖（blog_overrides）
+
+- 支持字段：`name`、`tags`、`feed`、`hidden`（true / false）。覆盖记录保存在独立表里，**不改动上游原始字段**，下一次 `sync` 也不会冲掉。
+- `feed` 覆盖同时作用于站点导出、OPML 与抓取队列；`hidden = 1` 的条目不导出到站点与 OPML，也不会被 `crawl` 抓取。
+- `override set` 会先校验所有字段再一次性写入（任一字段非法则整体不生效），写入后自动导出站点数据。
+
 ### 每日运行（crontab 示例）
 
 ```cron
@@ -74,13 +101,16 @@ npx astro preview        # http://localhost:4321
 20 4 * * * cd /path/to/bloglist && go run ./cmd/bloglist sync && (cd site && npm run build)
 # 每 20 分钟抓一批到期博客
 */20 * * * * cd /path/to/bloglist && go run ./cmd/bloglist crawl
+# 可选：每天 09:00 把新的投稿 Issue 导入待审核队列（审核仍需人工执行 review approve / reject）
+0 9 * * * cd /path/to/bloglist && GITHUB_TOKEN=xxx go run ./cmd/bloglist review pull -repo owner/name
 ```
 
 ## 部署
 
 ### Cloudflare Pages（或 Vercel / Netlify 等静态托管）
 
-1. 把仓库推到 GitHub，在 Pages 新建项目：Root directory 填 `site`，Build command 填 `npm run build`，Output directory 填 `dist`，环境变量 `NODE_VERSION=22`。
+0. 构建前在 `site/src/consts.ts` 配置 `SITE_REPO`（如 `yourname/bloglist`）启用投稿页的 GitHub 按钮；需要邮件投稿再填 `CONTACT_EMAIL`。
+1. 把仓库推到 GitHub（仓库同时承载 `.github/ISSUE_TEMPLATE/submit-blog.yml` 投稿表单），在 Pages 新建项目：Root directory 填 `site`，Build command 填 `npm run build`，Output directory 填 `dist`，环境变量 `NODE_VERSION=22`。
 2. Pages 的构建只运行 Astro，**不跑 Go 同步与抓取**；`site/src/data/*.json` 与 `site/public/feed.opml` 随仓库提交即可。每天在本地或自己的服务器执行 `sync` / `crawl`，提交并推送后 Pages 自动重新构建。
 3. 想全自动：在 VPS 的 crontab 里执行 `sync` / `crawl` + `npm run build`，再用 `npx wrangler pages deploy dist` 推送。
 
@@ -107,7 +137,7 @@ cd site && npm run build
 | 上游新增一行 | `url_key` 不存在才插入，`source = upstream`；已存在则只补字段 |
 | 本地已收录同域名 | 保留 `source = local` 与本地名称/标签，只更新上游状态 |
 | 上游删了一行 | 标 `upstream_state = removed`，不物理删除，页面保留存档 |
-| 上游改名 / 改 RSS / 改标签 | 更新上游字段；本地 `blog_overrides` 里的字段优先（`add` 已可用，编辑界面属 P2） |
+| 上游改名 / 改 RSS / 改标签 | 更新上游字段；本地 `blog_overrides` 里的字段优先（用 `override set` 设置名称 / 标签 / RSS / 隐藏） |
 
 ### 导出产物
 
@@ -116,11 +146,12 @@ cd site && npm run build
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表。
 
-## 后续计划（P2）
+## 后续计划（P3）
 
-- 投稿入口：静态站配合 GitHub Issue 表单或轻量审核队列，写入 `submissions`，通过后转为 `source = local`。
-- 博客覆盖管理界面：改名称、标签、隐藏（表与导出逻辑已就绪）。
-- 站点打磨：分页或按需加载、列表显示最近更新时间、站点名与域名落地。
+- 站点名与域名落地（`site/src/consts.ts`）、首次部署与自动发布流程。
+- 投稿自动关闭已处理的 Issue、审核结果通知。
+- 增长向功能：博客认领、自选标签、精选/专题、站点级 RSS 输出。
+- 「最新」页文章分页或按需加载（目前导出最新 300 篇，每博客详情页 8 篇）。
 
 ## 许可与署名
 

@@ -1,19 +1,27 @@
 ---
-import { type Blog, STATUS_LABEL } from '../lib/data';
+import { type Blog, STATUS_LABEL, formatDate } from '../lib/data';
 
 interface Props {
   items: Blog[];
   searchable?: boolean;
+  /** 初始只显示前 N 条（其余带 hidden 属性，由页面脚本“显示更多”展开）；0 表示全部显示。 */
+  pageSize?: number;
 }
-const { items, searchable = false } = Astro.props;
+const { items, searchable = false, pageSize = 0 } = Astro.props;
 
 const statusAttr = (s: Blog['status']) => (s === 'active' || s === 'dead' ? s : 'other');
+const searchKey = (b: Blog) => `${b.name} ${b.host} ${b.tags.join(' ')}`.toLowerCase();
 ---
 
 <ul class="blog-list">
   {
-    items.map((b) => (
-      <li class="row" data-status={searchable ? statusAttr(b.status) : undefined}>
+    items.map((b, i) => (
+      <li
+        class="row"
+        data-status={searchable ? statusAttr(b.status) : undefined}
+        data-k={searchable ? searchKey(b) : undefined}
+        hidden={pageSize > 0 && i >= pageSize}
+      >
         <div class="row-main">
           <a class="row-name" href={`/b/${b.slug}/`}>
             {b.name}
@@ -24,6 +32,7 @@ const statusAttr = (s: Blog['status']) => (s === 'active' || s === 'dead' ? s : 
             </span>
           )}
           <span class="row-host">{b.host}</span>
+          {b.latestPostAt && <span class="row-updated">更新于 {formatDate(b.latestPostAt)}</span>}
         </div>
         {b.tags.length > 0 && <div class="row-tags">{b.tags.slice(0, 4).join(' · ')}</div>}
       </li>
@@ -70,6 +79,12 @@ const statusAttr = (s: Blog['status']) => (s === 'active' || s === 'dead' ? s : 
     font-family: var(--mono);
     font-size: 12px;
     color: var(--muted);
+  }
+  .row-updated {
+    font-size: 11.5px;
+    color: var(--muted);
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
   }
   .row-tags {
     font-size: 12.5px;

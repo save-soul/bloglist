@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BlogList from '../../components/BlogList.astro';
+import { PAGE_SIZE } from '../../consts';
 import { tagGroups, type TagGroup } from '../../lib/tags';
+import { latestPosts, type LatestPost } from '../../lib/posts';
 
 export function getStaticPaths() {
   return tagGroups.map((g) => ({ params: { slug: g.slug }, props: { group: g } }));
@@ -11,6 +13,18 @@ interface Props {
   group: TagGroup;
 }
 const { group } = Astro.props;
+const slugs = new Set(group.blogs.map((b) => b.slug));
+// 每个博客最多取 2 篇，避免同一天发布多篇的博客刷屏。
+const fresh: LatestPost[] = [];
+const perBlog = new Map<string, number>();
+for (const p of latestPosts) {
+  if (!slugs.has(p.blogSlug)) continue;
+  const n = perBlog.get(p.blogSlug) ?? 0;
+  if (n >= 2) continue;
+  perBlog.set(p.blogSlug, n + 1);
+  fresh.push(p);
+  if (fresh.length >= 10) break;
+}
 ---
 
 <Base
@@ -24,11 +38,67 @@ const { group } = Astro.props;
       <h1>{group.tag}</h1>
       <p class="lede">{group.blogs.length} 个博客</p>
     </header>
+
+    {
+      fresh.length > 0 && (
+        <section class="fresh">
+          <h2>最近文章</h2>
+          <ul class="fresh-list">
+            {fresh.map((p) => (
+              <li class="fresh-item">
+                <time class="fresh-date mono" datetime={p.publishedAt || p.fetchedAt}>
+                  {p.date}
+                </time>
+                <div class="fresh-body">
+                  <a class="fresh-title" href={p.url} target="_blank" rel="noopener">
+                    {p.title}
+                  </a>
+                  <a class="fresh-blog" href={`/b/${p.blogSlug}/`}>
+                    {p.blog}
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <h2 class="list-title">全部博客</h2>
     <div class="listwrap">
-      <BlogList items={group.blogs} />
+      <BlogList items={group.blogs} pageSize={PAGE_SIZE} />
     </div>
+    {
+      group.blogs.length > PAGE_SIZE && (
+        <button type="button" id="more" class="more-btn" data-page={PAGE_SIZE}>
+          显示更多
+        </button>
+      )
+    }
   </div>
 </Base>
+
+<script>
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.blog-list .row'));
+  const more = document.getElementById('more') as HTMLButtonElement | null;
+  if (more) {
+    const step = Number(more.dataset.page) || 60;
+    let shown = rows.filter((r) => !r.hidden).length;
+    const sync = () => {
+      const rest = Math.max(0, rows.length - shown);
+      more.hidden = rest <= 0;
+      more.textContent = `显示更多（还有 ${rest} 个）`;
+    };
+    more.addEventListener('click', () => {
+      shown = Math.min(rows.length, shown + step);
+      rows.forEach((r, i) => {
+        r.hidden = i >= shown;
+      });
+      sync();
+    });
+    sync();
+  }
+</script>
 
 <style>
   .page {
@@ -57,7 +127,71 @@ const { group } = Astro.props;
     color: var(--muted);
     font-size: 13.5px;
   }
+  .fresh {
+    margin-top: 34px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .fresh h2 {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .fresh-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fresh-item {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 14px;
+    padding: 9px 2px;
+  }
+  .fresh-date {
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fresh-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .fresh-title {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  .fresh-title:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .fresh-blog {
+    font-size: 12px;
+    color: var(--muted);
+    width: fit-content;
+  }
+  .fresh-blog:hover {
+    color: var(--fg);
+  }
+  .list-title {
+    margin-top: 30px;
+    font-size: 17px;
+  }
   .listwrap {
-    margin-top: 28px;
+    margin-top: 14px;
+  }
+  @media (max-width: 560px) {
+    .fresh-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+    .fresh-date {
+      padding-top: 0;
+    }
   }
 </style>

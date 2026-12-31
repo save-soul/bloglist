@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import BlogList from '../components/BlogList.astro';
-import { SITE_TAGLINE, SITE_DESCRIPTION } from '../consts';
+import { SITE_TAGLINE, SITE_DESCRIPTION, PAGE_SIZE } from '../consts';
 import {
   blogs,
   activeBlogs,
@@ -15,6 +15,7 @@ import { totalPosts } from '../lib/posts';
 
 const ordered = [...activeBlogs, ...deadBlogs, ...otherBlogs];
 const topTags = tagGroups.slice(0, 18);
+const initialShown = Math.min(activeBlogs.length, PAGE_SIZE);
 ---
 
 <Base description={SITE_DESCRIPTION}>
@@ -70,35 +71,53 @@ const topTags = tagGroups.slice(0, 18);
     </div>
 
     <p class="listhead">
-      显示 <strong id="count">{activeBlogs.length}</strong> 个
+      匹配 <strong id="count">{activeBlogs.length}</strong> 个 · 已显示
+      <strong id="shown">{initialShown}</strong> 个
       <span class="muted">· 默认只看活跃博客，失效与已移除条目可在「全部」中查看</span>
     </p>
 
-    <BlogList items={ordered} searchable />
+    <BlogList items={ordered} searchable pageSize={PAGE_SIZE} />
+    <button type="button" id="more" class="more-btn" data-page={PAGE_SIZE} hidden>显示更多</button>
     <p id="empty" class="empty" hidden>没有匹配的博客，换个关键词试试。</p>
   </div>
 </Base>
 
 <script>
+  const PAGE = Number((document.getElementById('more') as HTMLButtonElement | null)?.dataset.page) || 60;
   const allRows = Array.from(document.querySelectorAll<HTMLElement>('.blog-list .row'));
   const input = document.getElementById('q') as HTMLInputElement;
   const countEl = document.getElementById('count')!;
+  const shownEl = document.getElementById('shown')!;
+  const moreBtn = document.getElementById('more') as HTMLButtonElement | null;
   const emptyEl = document.getElementById('empty')!;
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
   let tab = 'active';
+  let visible = PAGE;
 
-  function apply() {
+  function apply(reset = true) {
+    if (reset) visible = PAGE;
     const q = input.value.trim().toLowerCase();
-    let shown = 0;
+    const matched: HTMLElement[] = [];
     for (const r of allRows) {
       const okTab = tab === 'all' || r.dataset.status === tab;
-      const okQ = !q || (r.textContent ?? '').toLowerCase().includes(q);
-      const show = okTab && okQ;
-      r.hidden = !show;
-      if (show) shown++;
+      const okQ = !q || (r.dataset.k ?? '').includes(q);
+      if (okTab && okQ) {
+        matched.push(r);
+      } else {
+        r.hidden = true;
+      }
     }
-    countEl.textContent = String(shown);
-    emptyEl.hidden = shown !== 0;
+    for (let i = 0; i < matched.length; i++) {
+      matched[i].hidden = i >= visible;
+    }
+    countEl.textContent = String(matched.length);
+    shownEl.textContent = String(Math.min(matched.length, visible));
+    emptyEl.hidden = matched.length !== 0;
+    if (moreBtn) {
+      const rest = Math.max(0, matched.length - visible);
+      moreBtn.hidden = rest <= 0;
+      moreBtn.textContent = `显示更多（还有 ${rest} 个）`;
+    }
     for (const t of tabs) {
       t.setAttribute('aria-pressed', String(t.dataset.tab === tab));
     }
@@ -110,7 +129,11 @@ const topTags = tagGroups.slice(0, 18);
       apply();
     });
   }
-  input.addEventListener('input', apply);
+  moreBtn?.addEventListener('click', () => {
+    visible += PAGE;
+    apply(false);
+  });
+  input.addEventListener('input', () => apply());
   apply();
 </script>
 

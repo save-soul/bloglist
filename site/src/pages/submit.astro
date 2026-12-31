@@ -1,0 +1,444 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_REPO, CONTACT_EMAIL } from '../consts';
+
+const repo = SITE_REPO.trim();
+const email = CONTACT_EMAIL.trim();
+const hasRepo = repo !== '';
+const hasEmail = email !== '';
+---
+
+<Base
+  title="投稿收录"
+  description="推荐一个中文独立博客：填写名称、地址与 RSS，审核通过后收录到目录、最新文章与 OPML。"
+>
+  <div class="wrap submit">
+    <p class="crumb"><a href="/">← 返回博客目录</a></p>
+
+    <header class="page-head">
+      <p class="eyebrow">投稿</p>
+      <h1>推荐一个独立博客</h1>
+      <p class="lede">
+        如果你在写独立博客，或者常读某个值得被更多人看到的中文博客，欢迎投稿。通过审核后，它会出现在目录、<a
+          href="/latest/">最新文章</a
+        >与 OPML 导出里；若上游仓库尚未收录，我们也会整理一份信息提交给上游。
+      </p>
+    </header>
+
+    <section class="criteria">
+      <h2>收录标准</h2>
+      <ul>
+        <li>独立域名或个人站点（不收录平台主页、聚合站与纯营销号）</li>
+        <li>提供可用的 RSS / Atom 地址，便于抓取更新与生成 OPML</li>
+        <li>近期仍在更新，内容以原创为主</li>
+        <li>页面可以正常访问，没有长期失效或强制登录</li>
+      </ul>
+    </section>
+
+    <section class="form-sec">
+      <h2>投稿信息</h2>
+      <form id="submit-form" data-repo={repo} data-email={email} novalidate>
+        <div class="field">
+          <label for="f-name">博客名称 <em>*</em></label>
+          <input id="f-name" type="text" maxlength="80" placeholder="例如：某某的博客" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="f-url">博客地址 <em>*</em></label>
+          <input id="f-url" type="url" maxlength="300" placeholder="https://example.com" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="f-feed">RSS 地址</label>
+          <input
+            id="f-feed"
+            type="url"
+            maxlength="300"
+            placeholder="https://example.com/feed.xml（没有可留空）"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="f-tags">标签</label>
+          <input id="f-tags" type="text" maxlength="120" placeholder="编程;生活;随笔（分号分隔，2–4 个即可）" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="f-contact">联系方式</label>
+          <input id="f-contact" type="text" maxlength="120" placeholder="邮箱或社交账号，仅用于审核沟通，不会公开" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="f-note">备注</label>
+          <textarea id="f-note" rows="3" maxlength="500" placeholder="如有需要补充说明的，例如 RSS 地址变更历史"></textarea>
+        </div>
+
+        <div class="actions">
+          {
+            hasRepo && (
+              <button type="button" class="btn primary" id="btn-github">
+                在 GitHub 上提交 →
+              </button>
+            )
+          }
+          <button type="button" class={hasRepo ? 'btn' : 'btn primary'} id="btn-copy">复制投稿内容</button>
+          {
+            hasEmail && (
+              <button type="button" class="btn" id="btn-mail">
+                用邮件投稿
+              </button>
+            )
+          }
+        </div>
+        <p class="status" id="form-status" role="status" aria-live="polite"></p>
+        {
+          hasRepo ? (
+            <p class="hint muted">
+              点击「在 GitHub 上提交」会打开新建 Issue 页面，标题与正文已经预填好，登录 GitHub 后提交即可；我们会定期拉取并审核。
+            </p>
+          ) : (
+            <p class="hint muted">
+              GitHub 投稿入口尚未配置；可以先「复制投稿内容」，再通过邮件或私信发送给站长
+              {hasEmail ? '，或直接点「用邮件投稿」' : ''}。
+            </p>
+          )
+        }
+      </form>
+    </section>
+
+    {
+      hasEmail && (
+        <p class="contact">
+          也可以直接发邮件：<a href={`mailto:${email}`}>{email}</a>
+        </p>
+      )
+    }
+
+    <section class="after">
+      <h2>提交之后</h2>
+      <ol>
+        <li>投稿会先进入待审核队列，我们会核对站点是否可访问、RSS 是否有效。</li>
+        <li>
+          通过后条目会以「本站收录」写入本地数据库并上线；如果该域名已在上游名单中，会直接关联已有条目，不重复创建。
+        </li>
+        <li>被拒绝时通常会附上原因（例如站点无法访问、没有 RSS、内容不是独立博客）。</li>
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<script>
+  interface Draft {
+    name: string;
+    url: string;
+    feed: string;
+    tags: string;
+    contact: string;
+    note: string;
+  }
+
+  const form = document.getElementById('submit-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('form-status');
+  const btnGithub = document.getElementById('btn-github') as HTMLButtonElement | null;
+  const btnCopy = document.getElementById('btn-copy') as HTMLButtonElement | null;
+  const btnMail = document.getElementById('btn-mail') as HTMLButtonElement | null;
+  const repo = form?.dataset.repo?.trim() ?? '';
+  const email = form?.dataset.email?.trim() ?? '';
+
+  function fieldValue(id: string): string {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+    return el ? el.value.trim() : '';
+  }
+
+  function isHttpUrl(v: string): boolean {
+    return /^https?:\/\/\S+$/i.test(v);
+  }
+
+  function collect(): Draft | string {
+    const d: Draft = {
+      name: fieldValue('f-name'),
+      url: fieldValue('f-url'),
+      feed: fieldValue('f-feed'),
+      tags: fieldValue('f-tags'),
+      contact: fieldValue('f-contact'),
+      note: fieldValue('f-note'),
+    };
+    if (!d.name) return '请填写博客名称';
+    if (!d.url) return '请填写博客地址';
+    if (!isHttpUrl(d.url)) return '博客地址需要以 http:// 或 https:// 开头';
+    if (d.feed && !isHttpUrl(d.feed)) return 'RSS 地址需要以 http:// 或 https:// 开头（没有可留空）';
+    return d;
+  }
+
+  function buildBody(d: Draft): string {
+    const or = (v: string) => (v ? v : '_No response_');
+    return [
+      '### 博客名称',
+      '',
+      d.name,
+      '',
+      '### 博客地址',
+      '',
+      d.url,
+      '',
+      '### RSS 地址',
+      '',
+      or(d.feed),
+      '',
+      '### 标签',
+      '',
+      or(d.tags),
+      '',
+      '### 联系方式（可选）',
+      '',
+      or(d.contact),
+      '',
+      '### 备注（可选）',
+      '',
+      or(d.note),
+      '',
+    ].join('\n');
+  }
+
+  function setStatus(msg: string, kind: 'ok' | 'err') {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.dataset.kind = kind;
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      /* 降级到 execCommand */
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  btnGithub?.addEventListener('click', () => {
+    const d = collect();
+    if (typeof d === 'string') {
+      setStatus(d, 'err');
+      return;
+    }
+    if (!repo) {
+      setStatus('尚未配置 GitHub 仓库，请改用拷贝方式投稿', 'err');
+      return;
+    }
+    const title = `[收录] ${d.name}`;
+    const u = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(buildBody(d))}`;
+    window.open(u, '_blank', 'noopener');
+    setStatus('已在新标签页打开 GitHub 新建 Issue 页面，请确认内容后提交。', 'ok');
+  });
+
+  btnCopy?.addEventListener('click', async () => {
+    const d = collect();
+    if (typeof d === 'string') {
+      setStatus(d, 'err');
+      return;
+    }
+    const text = `标题：[收录] ${d.name}\n\n${buildBody(d)}`;
+    const ok = await copyText(text);
+    setStatus(
+      ok ? '已复制投稿内容，可粘贴到邮件或私信中发送。' : '复制失败，请检查浏览器剪贴板权限后重试。',
+      ok ? 'ok' : 'err'
+    );
+  });
+
+  btnMail?.addEventListener('click', () => {
+    const d = collect();
+    if (typeof d === 'string') {
+      setStatus(d, 'err');
+      return;
+    }
+    if (!email) {
+      setStatus('尚未配置联系邮箱，请改用拷贝方式投稿', 'err');
+      return;
+    }
+    const subject = `[收录] ${d.name}`;
+    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(buildBody(d))}`;
+    setStatus('已调用邮件客户端；如果未弹出，请复制投稿内容后手动发送。', 'ok');
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (btnGithub) {
+      btnGithub.click();
+    } else {
+      btnCopy?.click();
+    }
+  });
+</script>
+
+<style>
+  .submit {
+    padding-top: 36px;
+    max-width: 700px;
+  }
+  .crumb {
+    margin: 0 0 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .crumb a:hover {
+    color: var(--fg);
+  }
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .page-head h1 {
+    font-size: clamp(28px, 4vw, 36px);
+  }
+  .lede {
+    margin: 14px 0 0;
+    max-width: 38em;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+  .lede a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  section {
+    margin-top: 38px;
+  }
+  h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  .criteria ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .criteria li {
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .after ol {
+    margin: 0;
+    padding-left: 1.3em;
+  }
+  .after li {
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 4px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .field label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .field label em {
+    color: var(--accent);
+    font-style: normal;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--fg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .field textarea {
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.75;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .btn {
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn.primary {
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+  .btn.primary:hover {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .status {
+    min-height: 1.4em;
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .status[data-kind='ok'] {
+    color: var(--ok);
+  }
+  .status[data-kind='err'] {
+    color: var(--warn);
+  }
+  .hint {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .contact {
+    margin: 26px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .contact a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

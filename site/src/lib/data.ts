@@ -14,6 +14,9 @@ export interface Blog {
   failReason?: string;
   source: 'upstream' | 'local';
   firstSeen: string;
+  lastOkAt?: string;
+  latestPostAt?: string;
+  crawlError?: string;
 }
 
 interface RawData {

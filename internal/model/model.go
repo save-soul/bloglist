@@ -72,5 +72,41 @@ type Blog struct {
 	// 本地覆盖层（blog_overrides）
 	OverrideName string
 	OverrideTags string
+	OverrideFeed string
 	Hidden       bool
+}
+
+// 投稿状态。
+const (
+	SubmissionPending  = "pending"
+	SubmissionApproved = "approved"
+	SubmissionRejected = "rejected"
+)
+
+// Submission 是 submissions 表的一行：待审核的收录申请。
+type Submission struct {
+	ID          int64
+	Name        string
+	URL         string
+	URLKey      string
+	FeedURL     string
+	Tags        string
+	Contact     string
+	Note        string
+	Status      string
+	IssueNumber int64
+	ReviewNote  string
+	BlogID      int64
+	CreatedAt   string
+	ReviewedAt  string
+}
+
+// Override 是一条本地覆盖记录（关联博客信息便于展示）。
+type Override struct {
+	BlogID    int64
+	URLKey    string
+	BlogName  string
+	Field     string
+	Value     string
+	UpdatedAt string
 }

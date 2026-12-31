@@ -10,8 +10,8 @@ import (
 	"bloglist/internal/upstream"
 )
 
-// DueCrawlTargets 返回到期需要抓取的博客：有 feed 地址、属于活跃或本地收录（可选包含疑似失效），
-// 且从未抓取或 next_fetch_at 已到。
+// DueCrawlTargets 返回到期需要抓取的博客：有有效 feed 地址（本地 feed 覆盖优先）、属于活跃或本地收录
+// （可选包含疑似失效）、未被隐藏，且从未抓取或 next_fetch_at 已到。
 func (s *Store) DueCrawlTargets(now string, includeDead bool, limit int, only string) ([]model.CrawlTarget, error) {
 	deadFlag := 0
 	if includeDead {
@@ -23,8 +23,15 @@ func (s *Store) DueCrawlTargets(now string, includeDead bool, limit int, only st
 	}
 	rows, err := s.db.Query(`
 		SELECT id, url_key, name, url, feed_url, etag, last_modified, upstream_state, fail_count, fail_since, next_fetch_at
-		FROM blogs
+		FROM (
+			SELECT b.id, b.url_key, b.name, b.url,
+			  COALESCE(NULLIF(TRIM((SELECT o.value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='feed')), ''), b.feed_url) AS feed_url,
+			  b.etag, b.last_modified, b.source, b.upstream_state, b.fail_count, b.fail_since, b.next_fetch_at,
+			  COALESCE((SELECT o.value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='hidden'), '0') AS hidden
+			FROM blogs b
+		)
 		WHERE TRIM(feed_url) <> ''
+		  AND LOWER(hidden) NOT IN ('1', 'true', 'yes', 'on')
 		  AND (upstream_state = 'active' OR source = 'local' OR ? = 1)
 		  AND (? = '' OR url_key = ?)
 		  AND (next_fetch_at = '' OR next_fetch_at <= ?)

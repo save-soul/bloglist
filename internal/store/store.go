@@ -67,15 +67,20 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 
 CREATE TABLE IF NOT EXISTS submissions (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  name        TEXT NOT NULL,
-  url         TEXT NOT NULL,
-  feed_url    TEXT NOT NULL DEFAULT '',
-  tags        TEXT NOT NULL DEFAULT '',
-  contact     TEXT NOT NULL DEFAULT '',
-  status      TEXT NOT NULL DEFAULT 'pending',
-  created_at  TEXT NOT NULL,
-  reviewed_at TEXT NOT NULL DEFAULT ''
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  name         TEXT NOT NULL,
+  url          TEXT NOT NULL,
+  url_key      TEXT NOT NULL DEFAULT '',
+  feed_url     TEXT NOT NULL DEFAULT '',
+  tags         TEXT NOT NULL DEFAULT '',
+  contact      TEXT NOT NULL DEFAULT '',
+  note         TEXT NOT NULL DEFAULT '',
+  status       TEXT NOT NULL DEFAULT 'pending',
+  issue_number INTEGER NOT NULL DEFAULT 0,
+  review_note  TEXT NOT NULL DEFAULT '',
+  blog_id      INTEGER NOT NULL DEFAULT 0,
+  created_at   TEXT NOT NULL,
+  reviewed_at  TEXT NOT NULL DEFAULT ''
 );
 `
 
@@ -148,6 +153,58 @@ func migrate(db *sql.DB) error {
 	}
 	if _, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_posts_blog_time ON posts(blog_id, published_at)`); err != nil {
 		return err
+	}
+	if err := migrateSubmissions(db); err != nil {
+		return err
+	}
+	return nil
+}
+
+// migrateSubmissions 为旧版 submissions 表补齐审核流程所需列。
+func migrateSubmissions(db *sql.DB) error {
+	rows, err := db.Query(`PRAGMA table_info(submissions)`)
+	if err != nil {
+		return err
+	}
+	cols := map[string]bool{}
+	for rows.Next() {
+		var cid int
+		var name, typ string
+		var notnull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &typ, &notnull, &dflt, &pk); err != nil {
+			rows.Close()
+			return err
+		}
+		cols[name] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	alters := []struct{ name, ddl string }{
+		{"url_key", `ALTER TABLE submissions ADD COLUMN url_key TEXT NOT NULL DEFAULT ''`},
+		{"note", `ALTER TABLE submissions ADD COLUMN note TEXT NOT NULL DEFAULT ''`},
+		{"issue_number", `ALTER TABLE submissions ADD COLUMN issue_number INTEGER NOT NULL DEFAULT 0`},
+		{"review_note", `ALTER TABLE submissions ADD COLUMN review_note TEXT NOT NULL DEFAULT ''`},
+		{"blog_id", `ALTER TABLE submissions ADD COLUMN blog_id INTEGER NOT NULL DEFAULT 0`},
+	}
+	for _, a := range alters {
+		if cols[a.name] {
+			continue
+		}
+		if _, err := db.Exec(a.ddl); err != nil {
+			return err
+		}
+	}
+	for _, q := range []string{
+		`CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status)`,
+		`CREATE INDEX IF NOT EXISTS idx_submissions_url_key ON submissions(url_key)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_submissions_issue ON submissions(issue_number) WHERE issue_number > 0`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -282,6 +339,7 @@ func (s *Store) ListBlogs() ([]model.Blog, error) {
 		SELECT b.id, b.url_key, b.name, b.url, b.feed_url, b.tags_raw, b.source, b.upstream_state, b.upstream_fail, b.first_seen, b.updated_at, b.last_ok_at, b.crawl_error,
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='name'), ''),
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='tags'), ''),
+		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='feed'), ''),
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='hidden'), '0')
 		FROM blogs b ORDER BY b.id`)
 	if err != nil {
@@ -293,7 +351,7 @@ func (s *Store) ListBlogs() ([]model.Blog, error) {
 		var b model.Blog
 		var hidden string
 		if err := rows.Scan(&b.ID, &b.URLKey, &b.Name, &b.URL, &b.FeedURL, &b.TagsRaw, &b.Source, &b.UpstreamState, &b.FailReason, &b.FirstSeen, &b.UpdatedAt, &b.LastOkAt, &b.CrawlError,
-			&b.OverrideName, &b.OverrideTags, &hidden); err != nil {
+			&b.OverrideName, &b.OverrideTags, &b.OverrideFeed, &hidden); err != nil {
 			return nil, err
 		}
 		b.Hidden = hidden == "1" || strings.EqualFold(hidden, "true")
@@ -325,6 +383,7 @@ type Summary struct {
 	Local       int
 	Posts       int
 	Submissions int
+	PendingSubs int
 }
 
 // Stats 统计博客与附属表数量。
@@ -342,5 +401,6 @@ func (s *Store) Stats() (Summary, error) {
 	}
 	_ = s.db.QueryRow(`SELECT COUNT(*) FROM posts`).Scan(&sum.Posts)
 	_ = s.db.QueryRow(`SELECT COUNT(*) FROM submissions`).Scan(&sum.Submissions)
+	_ = s.db.QueryRow(`SELECT COUNT(*) FROM submissions WHERE status=?`, model.SubmissionPending).Scan(&sum.PendingSubs)
 	return sum, nil
 }

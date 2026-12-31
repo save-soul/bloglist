@@ -137,6 +137,9 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		usedSlugs[slug] = true
 
 		feed := strings.TrimSpace(b.FeedURL)
+		if v := strings.TrimSpace(b.OverrideFeed); v != "" {
+			feed = v
+		}
 		if feed != "" {
 			rep.Feed++
 		}
