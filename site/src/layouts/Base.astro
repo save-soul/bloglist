@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE, SITE_DESCRIPTION, UPSTREAM_REPO } from '../consts';
+import { SITE_TITLE, SITE_NAME_EN, SITE_URL, SITE_DESCRIPTION, UPSTREAM_REPO } from '../consts';
 import { generatedAt, formatDateTime, blogs, activeBlogs } from '../lib/data';
 
 interface Props {
@@ -7,7 +7,8 @@ interface Props {
   description?: string;
 }
 const { title, description = SITE_DESCRIPTION } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · 中文独立博客目录`;
+const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} ${SITE_NAME_EN} · 中文独立博客目录`;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 ---
 
 <!doctype html>
@@ -17,6 +18,12 @@ const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · 中文
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${SITE_TITLE} ${SITE_NAME_EN}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="color-scheme" content="light dark" />
   </head>
@@ -47,6 +54,9 @@ const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · 中文
         <p>
           数据同步于 {formatDateTime(generatedAt)} · 共收录 {blogs.length} 个博客，其中活跃 {activeBlogs.length} 个 ·
           <a href="/feed.opml">下载 OPML</a> · <a href="/submit/">投稿收录</a>
+        </p>
+        <p>
+          {SITE_TITLE} {SITE_NAME_EN} · <a href={SITE_URL}>sameway.org</a>
         </p>
       </div>
     </footer>

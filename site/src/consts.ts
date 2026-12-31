@@ -1,7 +1,9 @@
-export const SITE_TITLE = '独立博客导航';
-export const SITE_TAGLINE = '还在认真写字的人，值得被找到。';
+export const SITE_TITLE = '同路';
+export const SITE_NAME_EN = 'SameWay';
+export const SITE_URL = 'https://sameway.org';
+export const SITE_TAGLINE = '写博客的人，都在同一条路上。';
 export const SITE_DESCRIPTION =
-  '一个从中文独立博客列表出发的轻量导航站：按名称、域名和标签检索独立博客，支持一键导出 OPML。';
+  '同路（SameWay）是一个中文独立博客目录：按名称、域名与标签找到仍在认真写字的个人博客，浏览最新文章，一键导出 OPML。';
 export const UPSTREAM_REPO = 'https://github.com/timqian/chinese-independent-blogs';
 
 // 站点自己的代码仓库（owner/name）。配置后 /submit/ 会显示「在 GitHub 上提交」按钮，

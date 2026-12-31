@@ -1,4 +1,6 @@
-# 独立博客导航（bloglist）
+# 同路 SameWay（bloglist）
+
+> 中文独立博客目录 · https://sameway.org
 
 从 [timqian/chinese-independent-blogs](https://github.com/timqian/chinese-independent-blogs) 每日同步名单的中文独立博客目录站。
 数据层自持（SQLite 单一事实源），站点是纯静态页面；已具备 RSS 抓取、本地收录、投稿审核与本地覆盖能力。
@@ -23,7 +25,7 @@ internal/export/        导出 site/src/data/*.json 与 site/public/feed.opml
 data/blogs.db           SQLite 单一事实源（gitignored，注意备份）
 data/snapshots/         上游原始文件快照，仅内容变化时写入（gitignored）
 site/                   Astro 静态站
-  src/consts.ts         站点名、标语、描述、投稿仓库/邮箱（改名与投稿配置改这里）
+  src/consts.ts         站点名（同路 / SameWay）、域名、标语、描述、投稿仓库/邮箱
   src/pages/submit.astro 投稿页（表单生成 Issue / 复制内容）
   src/data/blogs.json   生成产物（需提交）
   src/data/posts.json   生成产物（需提交）
