@@ -5,8 +5,10 @@ import { generatedAt, formatDateTime, blogs, activeBlogs } from '../lib/data';
 interface Props {
   title?: string;
   description?: string;
+  prev?: string;
+  next?: string;
 }
-const { title, description = SITE_DESCRIPTION } = Astro.props;
+const { title, description = SITE_DESCRIPTION, prev, next } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} ${SITE_NAME_EN} · 中文独立博客目录`;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 ---
@@ -19,6 +21,8 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {prev && <link rel="prev" href={new URL(prev, SITE_URL).href} />}
+    {next && <link rel="next" href={new URL(next, SITE_URL).href} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={`${SITE_TITLE} ${SITE_NAME_EN}`} />
     <meta property="og:title" content={fullTitle} />

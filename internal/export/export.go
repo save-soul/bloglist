@@ -1,5 +1,5 @@
 // Package export 把 SQLite 中的博客与文章导出为站点可消费的静态文件：
-// site/src/data/blogs.json、posts.json、blogPosts.json，以及 site/public/feed.opml 与 feed.xml。
+// site/src/data/blogs.json、posts.json、posts/shard-*.json、blogPosts.json，以及 site/public/feed.opml 与 feed.xml。
 package export
 
 import (
@@ -26,9 +26,10 @@ const (
 	SiteURL     = "https://sameway.org"
 	SiteName    = "同路 SameWay"
 	SiteTagline = "写博客的人，都在同一条路上。"
-	maxLatest   = 300
-	maxPerBlog  = 8
-	maxFeed     = 100
+	// 时间线全量导出到 posts/shard-XXXX.json，每片 postShardSize 篇，供站点静态分页。
+	postShardSize = 500
+	maxPerBlog    = 8
+	maxFeed       = 100
 )
 
 type siteBlog struct {
@@ -76,7 +77,8 @@ type Report struct {
 	OPML         int
 	Posts        int
 	CrawledBlogs int
-	Latest       int
+	Timeline     int
+	PostShards   int
 	Featured     int
 	FeedItems    int
 }
@@ -204,7 +206,7 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		return posts[order[a]].BlogID < posts[order[b]].BlogID
 	})
 
-	latest := make([]latestPost, 0, maxLatest)
+	timeline := make([]latestPost, 0, len(posts))
 	byBlog := map[string][]postBrief{}
 	latestByBlog := map[int64]time.Time{}
 	for _, idx := range order {
@@ -220,34 +222,37 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		if len(byBlog[b.Slug]) < maxPerBlog {
 			byBlog[b.Slug] = append(byBlog[b.Slug], postBrief{Title: p.Title, URL: p.URL, PublishedAt: p.PublishedAt})
 		}
-		if len(latest) < maxLatest {
-			date := ""
-			if !eff[idx].IsZero() {
-				date = eff[idx].UTC().Format("2006-01-02")
-			}
-			latest = append(latest, latestPost{
-				BlogSlug:    b.Slug,
-				Blog:        b.Name,
-				Title:       p.Title,
-				URL:         p.URL,
-				PublishedAt: p.PublishedAt,
-				FetchedAt:   p.FetchedAt,
-				Date:        date,
-			})
+		date := ""
+		if !eff[idx].IsZero() {
+			date = eff[idx].UTC().Format("2006-01-02")
 		}
+		timeline = append(timeline, latestPost{
+			BlogSlug:    b.Slug,
+			Blog:        b.Name,
+			Title:       p.Title,
+			URL:         p.URL,
+			PublishedAt: p.PublishedAt,
+			FetchedAt:   p.FetchedAt,
+			Date:        date,
+		})
 	}
 	for id, t := range latestByBlog {
 		if pos, ok := indexByID[id]; ok {
 			items[pos].LatestPostAt = t.UTC().Format(time.RFC3339)
 		}
 	}
-	rep.Latest = len(latest)
+	rep.Timeline = len(timeline)
 
 	srcDir := filepath.Join(siteDir, "src", "data")
 	if err := writeBlogs(filepath.Join(srcDir, "blogs.json"), generatedAt, items); err != nil {
 		return rep, err
 	}
-	if err := writePosts(filepath.Join(srcDir, "posts.json"), generatedAt, len(posts), rep.CrawledBlogs, latest); err != nil {
+	shards, err := writePostShards(filepath.Join(srcDir, "posts"), timeline)
+	if err != nil {
+		return rep, err
+	}
+	rep.PostShards = shards
+	if err := writePostsMeta(filepath.Join(srcDir, "posts.json"), generatedAt, len(posts), rep.CrawledBlogs, rep.Timeline, shards, postShardSize); err != nil {
 		return rep, err
 	}
 	if err := writeBlogPosts(filepath.Join(srcDir, "blogPosts.json"), byBlog); err != nil {
@@ -258,7 +263,7 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		return rep, err
 	}
 	rep.OPML = n
-	fn, err := writeFeed(filepath.Join(siteDir, "public", "feed.xml"), generatedAt, now, items, latest)
+	fn, err := writeFeed(filepath.Join(siteDir, "public", "feed.xml"), generatedAt, now, items, timeline)
 	if err != nil {
 		return rep, err
 	}
@@ -304,7 +309,8 @@ func writeBlogs(path, generatedAt string, items []siteBlog) error {
 	return os.WriteFile(path, buf.Bytes(), 0o644)
 }
 
-func writePosts(path, generatedAt string, total, crawled int, latest []latestPost) error {
+// writePostsMeta 写出时间线元信息；文章本身按 postShardSize 分片写在 posts/ 目录。
+func writePostsMeta(path, generatedAt string, total, crawled, timeline, shards, shardSize int) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -313,21 +319,58 @@ func writePosts(path, generatedAt string, total, crawled int, latest []latestPos
 	fmt.Fprintf(&buf, "  \"generatedAt\": %s,\n", mustJSON(generatedAt))
 	fmt.Fprintf(&buf, "  \"totalPosts\": %d,\n", total)
 	fmt.Fprintf(&buf, "  \"crawledBlogs\": %d,\n", crawled)
-	buf.WriteString("  \"latest\": [\n")
-	for i, it := range latest {
-		line, err := json.Marshal(it)
-		if err != nil {
-			return err
-		}
-		buf.WriteString("    ")
-		buf.Write(line)
-		if i < len(latest)-1 {
-			buf.WriteString(",")
-		}
-		buf.WriteString("\n")
-	}
-	buf.WriteString("  ]\n}\n")
+	fmt.Fprintf(&buf, "  \"timelinePosts\": %d,\n", timeline)
+	fmt.Fprintf(&buf, "  \"shardCount\": %d,\n", shards)
+	fmt.Fprintf(&buf, "  \"shardSize\": %d\n", shardSize)
+	buf.WriteString("}\n")
 	return os.WriteFile(path, buf.Bytes(), 0o644)
+}
+
+// writePostShards 把时间线按顺序切成 shard-0001.json、shard-0002.json…，并清理上次导出遗留的旧分片。
+func writePostShards(dir string, timeline []latestPost) (int, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return 0, err
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0, err
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if !e.IsDir() && strings.HasPrefix(name, "shard-") && strings.HasSuffix(name, ".json") {
+			if err := os.Remove(filepath.Join(dir, name)); err != nil {
+				return 0, err
+			}
+		}
+	}
+	shards := 0
+	for start := 0; start < len(timeline); start += postShardSize {
+		end := start + postShardSize
+		if end > len(timeline) {
+			end = len(timeline)
+		}
+		shards++
+		var buf bytes.Buffer
+		buf.WriteString("[\n")
+		for i, it := range timeline[start:end] {
+			line, err := json.Marshal(it)
+			if err != nil {
+				return 0, err
+			}
+			buf.WriteString("  ")
+			buf.Write(line)
+			if i < end-start-1 {
+				buf.WriteString(",")
+			}
+			buf.WriteString("\n")
+		}
+		buf.WriteString("]\n")
+		name := fmt.Sprintf("shard-%04d.json", shards)
+		if err := os.WriteFile(filepath.Join(dir, name), buf.Bytes(), 0o644); err != nil {
+			return 0, err
+		}
+	}
+	return shards, nil
 }
 
 func writeBlogPosts(path string, byBlog map[string][]postBrief) error {

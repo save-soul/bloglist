@@ -21,14 +21,25 @@ interface PostsData {
   generatedAt: string;
   totalPosts: number;
   crawledBlogs: number;
-  latest: LatestPost[];
+  timelinePosts: number;
+  shardCount: number;
+  shardSize: number;
 }
 
 const data = rawPosts as unknown as PostsData;
 
+const shardModules = import.meta.glob('../data/posts/shard-*.json', { eager: true });
+
+function loadShards(): LatestPost[] {
+  const mods = shardModules as Record<string, { default: LatestPost[] }>;
+  const keys = Object.keys(mods).sort();
+  return keys.flatMap((k) => mods[k].default);
+}
+
 export const totalPosts: number = data.totalPosts;
 export const crawledBlogs: number = data.crawledBlogs;
-export const latestPosts: LatestPost[] = data.latest;
+// 全量时间线（发布时间倒序）：由 posts/ 下按顺序导出的分片拼接而成。
+export const allPosts: LatestPost[] = loadShards();
 export const postsByBlog: Record<string, PostBrief[]> = rawBlogPosts as unknown as Record<
   string,
   PostBrief[]

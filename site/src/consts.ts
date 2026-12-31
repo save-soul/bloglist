@@ -13,5 +13,5 @@ export const SITE_REPO = '';
 // 可选：公开的联系邮箱，用于没有 GitHub 账号的投稿人发送投稿内容。
 export const CONTACT_EMAIL = '';
 
-// 首页与标签页每次渲染的博客条数（客户端“显示更多”按此步长展开）。
+// 每页条数：首页/标签页渐进加载每次展开的博客数，也是 /latest/ 时间线静态分页的每页篇数。
 export const PAGE_SIZE = 60;

@@ -271,7 +271,7 @@ func runCrawl(dbPath, siteDir string, opts crawler.Options) error {
 func printExport(exp export.Report) {
 	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d / 其他 %d），%d 个标签，OPML %d 条，精选 %d 个\n",
 		exp.Blogs, exp.Active, exp.Dead, exp.Other, exp.Tags, exp.OPML, exp.Featured)
-	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），最新列表 %d 条，站点 RSS %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Latest, exp.FeedItems)
+	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），时间线 %d 条 / %d 个分片，站点 RSS %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Timeline, exp.PostShards, exp.FeedItems)
 }
 
 func runAdd(dbPath, siteDir, name, rawURL, feedURL, tags string) error {

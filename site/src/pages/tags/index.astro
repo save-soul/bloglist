@@ -1,6 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { tagGroups } from '../../lib/tags';
+import { PAGE_SIZE } from '../../consts';
+
+const initialShown = Math.min(tagGroups.length, PAGE_SIZE);
 ---
 
 <Base title="标签" description="按标签浏览中文独立博客：共 {tagGroups.length} 个标签。">
@@ -13,10 +16,15 @@ import { tagGroups } from '../../lib/tags';
       </p>
     </header>
 
+    <p class="listhead">
+      共 <strong>{tagGroups.length}</strong> 个标签 · 已显示
+      <strong id="shown">{initialShown}</strong> 个
+    </p>
+
     <ul class="tag-grid">
       {
-        tagGroups.map((g) => (
-          <li>
+        tagGroups.map((g, i) => (
+          <li hidden={i >= initialShown}>
             <a href={`/tags/${g.slug}/`}>
               <span class="name">{g.tag}</span>
               <span class="n">{g.blogs.length}</span>
@@ -25,8 +33,37 @@ import { tagGroups } from '../../lib/tags';
         ))
       }
     </ul>
+    <button type="button" id="more" class="more-btn" data-page={PAGE_SIZE} hidden>
+      显示更多
+    </button>
   </div>
 </Base>
+
+<script>
+  const PAGE = Number((document.getElementById('more') as HTMLButtonElement | null)?.dataset.page) || 60;
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.tag-grid li'));
+  const more = document.getElementById('more') as HTMLButtonElement | null;
+  const shownEl = document.getElementById('shown');
+  let shown = PAGE;
+
+  function sync() {
+    for (let i = 0; i < items.length; i++) {
+      items[i].hidden = i >= shown;
+    }
+    if (shownEl) shownEl.textContent = String(Math.min(items.length, shown));
+    if (more) {
+      const rest = Math.max(0, items.length - shown);
+      more.hidden = rest <= 0;
+      more.textContent = `显示更多（还有 ${rest} 个）`;
+    }
+  }
+
+  more?.addEventListener('click', () => {
+    shown += PAGE;
+    sync();
+  });
+  sync();
+</script>
 
 <style>
   .page {
@@ -51,12 +88,25 @@ import { tagGroups } from '../../lib/tags';
   }
   .tag-grid {
     list-style: none;
-    margin: 32px 0 0;
+    margin: 16px 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 32px;
     border-top: 1px solid var(--line);
+  }
+  .tag-grid li[hidden] {
+    display: none;
+  }
+  .listhead {
+    margin: 32px 0 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .listhead strong {
+    color: var(--fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
   .tag-grid a {
     display: flex;

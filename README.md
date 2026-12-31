@@ -8,8 +8,8 @@
 当前进度：
 - **P0 目录站**：上游同步 + 列表/标签/详情页 + 搜索筛选 + OPML 导出。
 - **P1 文章与本地收录**：RSS 抓取器（条件请求、分级频率、失败退避）→ 「最新」页与博客详情页文章列表；`add` 命令写入 `source = local`。
-- **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
-- **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 渐进加载；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
+- **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页、标签总览与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
+- **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 时间线导出全部分片并静态分页（每页 60 篇）；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
 
 ## 目录结构
 
@@ -30,7 +30,8 @@ site/                   Astro 静态站
   src/pages/submit.astro 投稿页（表单生成 Issue / 复制内容）
   src/pages/sitemap.xml.ts 构建时生成 /sitemap.xml（标签与博客页 slug 与路由同源）
   src/data/blogs.json   生成产物（需提交）
-  src/data/posts.json   生成产物（需提交）
+  src/data/posts.json   生成产物（需提交，时间线元信息）
+  src/data/posts/       生成产物（需提交，shard-XXXX.json 全量时间线分片）
   src/data/blogPosts.json 生成产物（需提交）
   public/feed.opml      生成产物（需提交）
   public/feed.xml       生成产物（需提交，站点级 RSS）
@@ -149,21 +150,36 @@ cd site && npm run build
 | 上游删了一行 | 标 `upstream_state = removed`，不物理删除，页面保留存档 |
 | 上游改名 / 改 RSS / 改标签 | 更新上游字段；本地 `blog_overrides` 里的字段优先（用 `override set` 设置名称 / 标签 / RSS / 隐藏） |
 
+### 列表分页
+
+站内列表分两种：
+
+- **目录类长列表**采用「全量渲染 DOM + 客户端渐进加载」：首屏只显示前 60 条（步长来自 `site/src/consts.ts` 的 `PAGE_SIZE`），点击「显示更多」每次追加 60 条，按钮上标注剩余数量，展开完自动隐藏。条目仍完整输出在静态 HTML 中，站内搜索与 SEO 不受影响，也没有分页 URL。
+- **最新文章时间线**采用静态分页：每页 60 篇，第 1 页是 `/latest/`，之后是 `/latest/page/2/`、`/latest/page/3/`……每页有独立 URL、canonical 与 `<link rel="prev/next">`，底部提供上一页 / 下一页与页码跳转（首页、末页及当前页前后各 2 页，其余用省略号折叠）。
+
+| 页面 | 列表 | 分页方式 |
+| --- | --- | --- |
+| `/` 首页 | 博客目录（活跃 / 疑似失效 / 全部） | 渐进加载 60 条/次；搜索或切换状态标签时重置为前 60 条，计数显示「匹配 N 个 · 已显示 M 个」 |
+| `/latest/` | 最新文章时间线（全部文章，当前 24718 篇 → 412 页） | 静态分页 60 篇/页，URL 为 `/latest/` 与 `/latest/page/N/`，页码与上一页/下一页均为普通链接（无需 JS） |
+| `/tags/` | 全部标签（920 个，按博客数降序） | 渐进加载 60 条/次 |
+| `/tags/[slug]/` | 某标签下的博客列表 | 渐进加载 60 条/次；页面上方的「最近文章」（最多 10 篇）不参与分页 |
+| `/b/[slug]/` 博客详情 | 该博客最近文章 | 固定最多 8 篇（`blogPosts.json` 上限），不分页，底部链接到 `/latest/` |
+
 ### 导出产物
 
 - `blogs.json`：博客目录与抓取状态（`lastOkAt`、`latestPostAt`、`crawlError`）。
-- `posts.json`：文章总数、已抓取博客数、最新 300 篇文章（发布时间晚于当前时间 48 小时以上的异常值会回退为抓取时间排序）。
+- `posts.json`：时间线元信息（生成时间、文章总数、已抓取博客数、时间线条数、分片数与每片篇数）。
+- `posts/shard-0001.json`、`shard-0002.json`……：全部可展示文章，按有效发布时间倒序（发布时间晚于当前时间 48 小时以上的异常值会回退为抓取时间），每片 500 篇；隐藏博客的文章不导出。每次导出会先清理旧分片，避免文章减少后残留。
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表（活跃且有 RSS 的博客，含本地收录）。
 - `feed.xml`：站点级 RSS 2.0，聚合最新 100 篇文章（标题、原文链接、发布时间、所属博客及站内博客页 `source`）；隐藏博客与无有效链接的条目不会进入。站点所有页面 `<head>` 带 RSS autodiscovery，页脚与 `/latest/` 也有订阅入口。
-- `sitemap.xml`：由 Astro 在构建时按 `blogs` 与 `tagGroups` 生成（首页、`/latest/`、`/tags/`、`/submit/`、`/about/` + 全部标签页与博客页，共 2624 条），`robots.txt` 指向它。
+- `sitemap.xml`：由 Astro 在构建时按 `blogs`、`tagGroups` 与时间线分片生成（首页、`/latest/` 及全部分页、`/tags/`、`/submit/`、`/about/` + 全部标签页与博客页，共 3035 条），`robots.txt` 指向它。
 
 ## 后续计划（P4）
 
 - 首次部署与自动发布流程（域名 `sameway.org`、Pages 项目与 DNS 已就绪但尚未接入）；投稿配置 `SITE_REPO` / `CONTACT_EMAIL` 待填。
 - 审核结果通知（邮件 / Webhook），以及 `review pull` 的增量拉取与标签同步。
 - 增长向功能：博客认领、自选标签、精选专题页、按标签的独立 RSS。
-- 「最新」时间线只导出最新 300 篇（每次渐进加载 60 篇）；如需更长历史可改成按数据分片导出。
 
 ## 许可与署名
 
