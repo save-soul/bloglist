@@ -62,7 +62,15 @@ const latestLd = graph([
 ]);
 ---
 
-<Base title={title} description={description} prev={prevHref} next={nextHref} jsonLd={latestLd}>
+<Base
+  title={title}
+  description={description}
+  prev={prevHref}
+  next={nextHref}
+  noindex={page > 1}
+  canonical={page === 1}
+  jsonLd={page === 1 ? latestLd : undefined}
+>
   <div class="wrap latest">
     <header class="page-head">
       <p class="eyebrow">最新文章</p>

@@ -11,7 +11,7 @@
 - **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页、标签总览与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
 - **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 时间线导出全部分片并静态分页（每页 60 篇）；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
 - **自动化运营**：GitHub Actions 定时 `sync` / `crawl` / `review pull` 并自动提交数据（SQLite 通过 Actions 缓存持久化，有实质变化才提交）；Actions 页面手动 Run workflow 在线审核投稿（按 Issue 编号通过 / 拒绝并回复关闭）。
-- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 按页输出 `lastmod`。
+- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 只提交精选页面，薄内容标签页与时间线深分页 `noindex,follow`。
 
 ## 目录结构
 
@@ -187,12 +187,12 @@ cd site && npm run build
 站内列表分两种：
 
 - **目录类长列表**采用「全量渲染 DOM + 客户端渐进加载」：首屏只显示前 60 条（步长来自 `site/src/consts.ts` 的 `PAGE_SIZE`），点击「显示更多」每次追加 60 条，按钮上标注剩余数量，展开完自动隐藏。条目仍完整输出在静态 HTML 中，站内搜索与 SEO 不受影响，也没有分页 URL。
-- **最新文章时间线**采用静态分页：每页 60 篇，第 1 页是 `/latest/`，之后是 `/latest/page/2/`、`/latest/page/3/`……每页有独立 URL、canonical 与 `<link rel="prev/next">`，底部提供上一页 / 下一页与页码跳转（首页、末页及当前页前后各 2 页，其余用省略号折叠）。
+- **最新文章时间线**采用静态分页：每页 60 篇，第 1 页是 `/latest/`，之后是 `/latest/page/2/`、`/latest/page/3/`……第 1 页带 canonical 可被索引；第 2 页起为 `noindex,follow`（保留 `<link rel="prev/next">` 和普通分页链接供抓取），不进入 sitemap。底部提供上一页 / 下一页与页码跳转（首页、末页及当前页前后各 2 页，其余用省略号折叠）。
 
 | 页面 | 列表 | 分页方式 |
 | --- | --- | --- |
 | `/` 首页 | 博客目录（活跃 / 疑似失效 / 全部） | 渐进加载 60 条/次；搜索或切换状态标签时重置为前 60 条，计数显示「匹配 N 个 · 已显示 M 个」 |
-| `/latest/` | 最新文章时间线（全部文章，当前 27075 篇 → 452 页） | 静态分页 60 篇/页，URL 为 `/latest/` 与 `/latest/page/N/`，页码与上一页/下一页均为普通链接（无需 JS） |
+| `/latest/` | 最新文章时间线（全部文章，当前 27075 篇 → 452 页） | 静态分页 60 篇/页，URL 为 `/latest/` 与 `/latest/page/N/`；第 2 页起 `noindex,follow`，页码与上一页/下一页均为普通链接（无需 JS） |
 | `/tags/` | 全部标签（920 个，按博客数降序） | 渐进加载 60 条/次 |
 | `/tags/[slug]/` | 某标签下的博客列表 | 渐进加载 60 条/次；页面上方的「最近文章」（最多 10 篇）不参与分页 |
 | `/b/[slug]/` 博客详情 | 该博客最近文章 | 固定最多 8 篇（`blogPosts.json` 上限），不分页，底部链接到 `/latest/` |
@@ -205,14 +205,14 @@ cd site && npm run build
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表（活跃且有 RSS 的博客，含本地收录）。
 - `feed.xml`：站点级 RSS 2.0，聚合最新 100 篇文章（标题、原文链接、发布时间、所属博客及站内博客页 `source`）；隐藏博客与无有效链接的条目不会进入。站点所有页面 `<head>` 带 RSS autodiscovery，页脚与 `/latest/` 也有订阅入口。
-- `sitemap.xml`：由 Astro 在构建时按 `blogs`、`tagGroups` 与时间线分片生成（首页、`/latest/` 及全部分页、`/tags/`、`/submit/`、`/about/` + 全部标签页与博客页，共 3075 条），`robots.txt` 指向它。
+- `sitemap.xml`：由 Astro 在构建时生成，只主动提交精选页面——首页、`/latest/`、`/tags/`、`/submit/`、`/about/` 5 个核心页 + 博客数 ≥ 3 的标签页（190）+ 活跃博客页（1259），共 1454 条；薄标签页（< 3 个博客）与时间线深分页（`/latest/page/2/` 起）不提交，疑似失效的博客页仍可访问、可被抓取但不主动提交。`robots.txt` 指向它。
 
 ### SEO 与分享
 
-- `<head>` 统一输出 title / description / canonical / robots（`max-image-preview:large`）、Open Graph（`og:locale`、`og:image` 1200×630 默认分享图 `/og.png`）与 Twitter Card（`summary_large_image`）；404 页 `noindex` 且不输出 canonical。
+- `<head>` 统一输出 title / description / canonical / robots（默认 `index,follow,max-image-preview:large`）、Open Graph（`og:locale`、`og:image` 1200×630 默认分享图 `/og.png`）与 Twitter Card（`summary_large_image`）。以下页面为 `noindex,follow` 且不输出 canonical 与 JSON-LD：404 页、博客数少于 `MIN_TAG_BLOGS`（默认 3，见 `consts.ts`）的薄标签页、`/latest/page/2/` 起的时间线深分页——保留链接让爬虫继续发现内容，但避免大量近似重复页进入索引。
 - JSON-LD（Schema.org）构建期内联：首页输出 `WebSite`（含 `?q={search_term_string}` 的 SearchAction）+ `Organization` + `CollectionPage`；博客、标签、最新文章、投稿、关于页输出 `WebPage` / `CollectionPage` / `AboutPage` + `BreadcrumbList`；标签页与时间线附加 `ItemList`（标签页取前 60 个，时间线取当前页 60 篇）。
 - 首页搜索支持 `/?q=关键词` 直达，输入时同步到地址栏，可作为 SearchAction 目标。
-- `sitemap.xml` 每条 URL 带 `lastmod`：博客页取最近文章 / 最近成功抓取的日期，时间线分页取该页最后一篇的发布日期；`/submit/` 与 `/about/` 省略 `lastmod`。
+- `sitemap.xml` 每条 URL 带 `lastmod`：博客页取最近文章 / 最近成功抓取 / 首次收录的日期，标签页取组内最新日期；`/latest/` 与首页取全站最新日期；`/submit/` 与 `/about/` 省略 `lastmod`。
 - 图标与标志：`favicon.svg` 为标志源文件（墨色圆角方块内，纸白与暖赭两条路在中间汇合、向上延伸为同一条路，取「同路」之意）；页头、`apple-touch-icon`（`icon-192.png`）、Organization logo（`icon-512.png`）与分享图 `og.png` 均由它派生。
 
 ## 后续计划（P4）

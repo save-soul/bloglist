@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BlogList from '../../components/BlogList.astro';
-import { PAGE_SIZE } from '../../consts';
+import { PAGE_SIZE, MIN_TAG_BLOGS } from '../../consts';
 import { tagGroups, type TagGroup } from '../../lib/tags';
 import { allPosts, type LatestPost } from '../../lib/posts';
 import { graph, webPageNode, breadcrumbNode, itemListNode, absoluteUrl } from '../../lib/seo';
@@ -27,6 +27,8 @@ for (const p of allPosts) {
   if (fresh.length >= 10) break;
 }
 const path = `/tags/${group.slug}/`;
+// 只有一两个博客的标签页接近重复内容，不再让搜索引擎收录，但保留链接跟随。
+const indexable = group.blogs.length >= MIN_TAG_BLOGS;
 const samples = group.blogs.slice(0, 4).map((b) => b.name);
 const description = `标签「${group.tag}」下收录了 ${group.blogs.length} 个中文独立博客${samples.length > 0 ? `，包括 ${samples.join('、')} 等` : ''}。`;
 const listed = group.blogs.slice(0, PAGE_SIZE);
@@ -55,7 +57,13 @@ const tagLd = graph([
 ]);
 ---
 
-<Base title={`标签：${group.tag}`} description={description} jsonLd={tagLd}>
+<Base
+  title={`标签：${group.tag}`}
+  description={description}
+  noindex={!indexable}
+  canonical={indexable}
+  jsonLd={indexable ? tagLd : undefined}
+>
   <div class="wrap page">
     <p class="crumb"><a href="/tags/">← 全部标签</a></p>
     <header class="page-head">

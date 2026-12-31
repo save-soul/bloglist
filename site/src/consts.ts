@@ -15,3 +15,6 @@ export const CONTACT_EMAIL = 'withzeal@outlook.com';
 
 // 每页条数：首页/标签页渐进加载每次展开的博客数，也是 /latest/ 时间线静态分页的每页篇数。
 export const PAGE_SIZE = 60;
+
+// 标签页可索引门槛：少于该博客数的标签页视为薄内容（noindex,follow，不进 sitemap）。
+export const MIN_TAG_BLOGS = 3;
