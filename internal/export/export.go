@@ -544,12 +544,14 @@ func writeFeed(path, generatedAt string, now time.Time, items []siteBlog, latest
 	return len(doc.Channel.Items), os.WriteFile(path, data, 0o644)
 }
 
-// slugify 生成用于静态路径的 slug：保留字母、数字、点、连字符与中日韩文字，其余替换为连字符。
+// slugify 生成用于静态路径的 slug：保留字母、数字、连字符与中日韩文字，其余（含域名里的点）替换为连字符。
+// 注意：slug 会作为 /b/<slug>/ 目录名；若保留域名中的点（如 1a23.com），部分静态托管会把带点的目录
+// 当成文件名而不做 index.html 回退，导致详情页 404，因此这里统一把点转成连字符（1a23-com）。
 func slugify(s string) string {
 	var b strings.Builder
 	prevDash := false
 	for _, r := range strings.ToLower(strings.TrimSpace(s)) {
-		ok := unicode.IsLetter(r) || unicode.IsDigit(r) || r == '.' || r == '-'
+		ok := unicode.IsLetter(r) || unicode.IsDigit(r) || r == '-'
 		if ok {
 			b.WriteRune(r)
 			prevDash = false
@@ -560,7 +562,7 @@ func slugify(s string) string {
 			prevDash = true
 		}
 	}
-	out := strings.Trim(b.String(), "-.")
+	out := strings.Trim(b.String(), "-")
 	if out == "" {
 		return "blog"
 	}

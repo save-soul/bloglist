@@ -147,7 +147,7 @@ func TestExportFeaturedAndFeed(t *testing.T) {
 	if rss.Channel.Items[1].Title != "第一篇 & 教程" || rss.Channel.Items[1].Source.Text != "Alpha & Co" {
 		t.Errorf("特殊字符或 source 名称不符: %+v", rss.Channel.Items[1])
 	}
-	if rss.Channel.Items[1].Source.URL != SiteURL+"/b/alpha.example/" {
+	if rss.Channel.Items[1].Source.URL != SiteURL+"/b/alpha-example/" {
 		t.Errorf("source url 应为站内博客页: %+v", rss.Channel.Items[1].Source)
 	}
 	if rss.Channel.Items[0].PubDate != "Wed, 30 Dec 2026 10:00:00 +0000" {
@@ -192,7 +192,7 @@ func TestFeedLimitAndSlug(t *testing.T) {
 	if rep.FeedItems != maxFeed {
 		t.Errorf("feed 应截断到 %d 条，实际 %d", maxFeed, rep.FeedItems)
 	}
-	if Slug("www.ruanyifeng.com") != "www.ruanyifeng.com" || Slug("  ") != "blog" {
+	if Slug("www.ruanyifeng.com") != "www-ruanyifeng-com" || Slug("  ") != "blog" {
 		t.Errorf("Slug 行为不符: %q %q", Slug("www.ruanyifeng.com"), Slug("  "))
 	}
 }
