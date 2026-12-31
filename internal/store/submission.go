@@ -124,6 +124,11 @@ func loadSubmission(q rowQuerier, id int64) (model.Submission, error) {
 	return sub, err
 }
 
+// GetSubmission 按 id 读取一条投稿（审核后用于获取关联的 Issue 编号）。
+func (s *Store) GetSubmission(id int64) (model.Submission, error) {
+	return loadSubmission(s.db, id)
+}
+
 // ApproveSubmission 通过一条待审核投稿：域名不存在时新建 source=local 的博客，已存在则只关联。
 func (s *Store) ApproveSubmission(id int64, now string) (blogID int64, createdBlog bool, err error) {
 	tx, err := s.db.Begin()

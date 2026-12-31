@@ -24,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} ${SITE_NAME_EN}`} href="/feed.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="color-scheme" content="light dark" />
   </head>
@@ -53,7 +54,7 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
         </p>
         <p>
           数据同步于 {formatDateTime(generatedAt)} · 共收录 {blogs.length} 个博客，其中活跃 {activeBlogs.length} 个 ·
-          <a href="/feed.opml">下载 OPML</a> · <a href="/submit/">投稿收录</a>
+          <a href="/feed.xml">RSS 订阅</a> · <a href="/feed.opml">下载 OPML</a> · <a href="/submit/">投稿收录</a>
         </p>
         <p>
           {SITE_TITLE} {SITE_NAME_EN} · <a href={SITE_URL}>sameway.org</a>

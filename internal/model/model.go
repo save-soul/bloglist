@@ -74,6 +74,7 @@ type Blog struct {
 	OverrideTags string
 	OverrideFeed string
 	Hidden       bool
+	Featured     bool
 }
 
 // 投稿状态。

@@ -235,9 +235,8 @@ func runSync(dbPath, siteDir, csvURL, readmeURL string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d / 其他 %d），%d 个标签，OPML %d 条 → %s\n",
-		exp.Blogs, exp.Active, exp.Dead, exp.Other, exp.Tags, exp.OPML, filepath.ToSlash(siteDir))
-	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），最新列表 %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Latest)
+	fmt.Printf("导出目录: %s\n", filepath.ToSlash(siteDir))
+	printExport(exp)
 	return nil
 }
 
@@ -264,8 +263,15 @@ func runCrawl(dbPath, siteDir string, opts crawler.Options) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("导出完成: %d 个博客，文章 %d 篇（已抓取 %d 个博客），最新列表 %d 条\n", exp.Blogs, exp.Posts, exp.CrawledBlogs, exp.Latest)
+	printExport(exp)
 	return nil
+}
+
+// printExport 输出一次导出的统一摘要。
+func printExport(exp export.Report) {
+	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d / 其他 %d），%d 个标签，OPML %d 条，精选 %d 个\n",
+		exp.Blogs, exp.Active, exp.Dead, exp.Other, exp.Tags, exp.OPML, exp.Featured)
+	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），最新列表 %d 条，站点 RSS %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Latest, exp.FeedItems)
 }
 
 func runAdd(dbPath, siteDir, name, rawURL, feedURL, tags string) error {
@@ -288,7 +294,7 @@ func runAdd(dbPath, siteDir, name, rawURL, feedURL, tags string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("导出完成: %d 个博客（活跃 %d），文章 %d 篇\n", exp.Blogs, exp.Active, exp.Posts)
+	printExport(exp)
 	return nil
 }
 
@@ -324,14 +330,20 @@ func dispatchReview(args []string) error {
 	site := fs.String("site", defaultSite, "Astro 站点目录（approve 通过后自动导出）")
 	status := fs.String("status", "pending", "list：筛选状态 pending / approved / rejected / all")
 	note := fs.String("note", "", "reject：拒绝原因（必填）")
-	repo := fs.String("repo", "", "pull：GitHub 仓库 owner/name")
-	token := fs.String("token", "", "pull：GitHub Token（默认读取环境变量 GITHUB_TOKEN）")
+	repo := fs.String("repo", "", "pull / reply：GitHub 仓库 owner/name")
+	token := fs.String("token", "", "pull / reply：GitHub Token（默认读取环境变量 GITHUB_TOKEN）")
 	label := fs.String("label", "submission", "pull：投稿标签")
 	limit := fs.Int("limit", 100, "pull：最多处理的投稿 Issue 数")
-	apiBase := fs.String("api", "https://api.github.com", "pull：GitHub API 地址（调试用）")
+	apiBase := fs.String("api", "https://api.github.com", "GitHub API 地址（调试用）")
+	reply := fs.Bool("reply", false, "approve / reject：在关联的 Issue 下回复结果并关闭（需要 -repo 与 Token）")
 	if err := fs.Parse(rest); err != nil {
 		return err
 	}
+	tok := *token
+	if tok == "" {
+		tok = os.Getenv("GITHUB_TOKEN")
+	}
+	replyOpts := submission.ReplyOptions{APIBase: *apiBase, Repo: *repo, Token: tok}
 	switch action {
 	case "list":
 		return runReviewList(*db, *status)
@@ -340,18 +352,14 @@ func dispatchReview(args []string) error {
 		if err != nil {
 			return err
 		}
-		return runReviewApprove(*db, *site, id)
+		return runReviewApprove(*db, *site, id, *reply, replyOpts)
 	case "reject":
 		id, err := parseSubmissionID(fs.Args())
 		if err != nil {
 			return err
 		}
-		return runReviewReject(*db, id, *note)
+		return runReviewReject(*db, id, *note, *reply, replyOpts)
 	case "pull":
-		tok := *token
-		if tok == "" {
-			tok = os.Getenv("GITHUB_TOKEN")
-		}
 		return runReviewPull(*db, *repo, tok, *label, *apiBase, *limit)
 	}
 	return nil
@@ -434,7 +442,7 @@ func runReviewList(dbPath, status string) error {
 	return nil
 }
 
-func runReviewApprove(dbPath, siteDir string, id int64) error {
+func runReviewApprove(dbPath, siteDir string, id int64, reply bool, ro submission.ReplyOptions) error {
 	s, err := store.Open(dbPath)
 	if err != nil {
 		return err
@@ -451,15 +459,22 @@ func runReviewApprove(dbPath, siteDir string, id int64) error {
 		if err != nil {
 			return err
 		}
-		fmt.Printf("导出完成: %d 个博客（活跃 %d），文章 %d 篇\n", exp.Blogs, exp.Active, exp.Posts)
-		return nil
+		printExport(exp)
+	} else {
+		fmt.Printf("已通过投稿 #%d → 域名已存在（博客 #%d），未新建条目\n", id, blogID)
+		fmt.Println("如需调整名称/标签/RSS，可运行：bloglist override set -url-key <域名> -name \"...\" -tags \"...\"")
 	}
-	fmt.Printf("已通过投稿 #%d → 域名已存在（博客 #%d），未新建条目\n", id, blogID)
-	fmt.Println("如需调整名称/标签/RSS，可运行：bloglist override set -url-key <域名> -name \"...\" -tags \"...\"")
+	if reply {
+		sub, gerr := s.GetSubmission(id)
+		if gerr != nil {
+			return gerr
+		}
+		return replyToIssue(sub, approveReply(sub, blogID, created), ro)
+	}
 	return nil
 }
 
-func runReviewReject(dbPath string, id int64, note string) error {
+func runReviewReject(dbPath string, id int64, note string, reply bool, ro submission.ReplyOptions) error {
 	s, err := store.Open(dbPath)
 	if err != nil {
 		return err
@@ -470,7 +485,57 @@ func runReviewReject(dbPath string, id int64, note string) error {
 		return err
 	}
 	fmt.Printf("已拒绝投稿 #%d：%s\n", id, strings.TrimSpace(note))
+	if reply {
+		sub, gerr := s.GetSubmission(id)
+		if gerr != nil {
+			return gerr
+		}
+		return replyToIssue(sub, rejectReply(sub, sub.ReviewNote), ro)
+	}
 	return nil
+}
+
+// replyToIssue 在投稿关联的 GitHub Issue 下回复审核结果并关闭；没有关联 Issue 时只提示不报错。
+func replyToIssue(sub model.Submission, body string, ro submission.ReplyOptions) error {
+	if sub.IssueNumber <= 0 {
+		fmt.Printf("投稿 #%d 没有关联的 GitHub Issue，跳过回复\n", sub.ID)
+		return nil
+	}
+	if strings.TrimSpace(ro.Repo) == "" {
+		return fmt.Errorf("回复 Issue 需要用 -repo owner/name 指定仓库")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	client := &http.Client{Timeout: 20 * time.Second}
+	if err := submission.ReplyAndCloseIssue(ctx, client, ro, int(sub.IssueNumber), body); err != nil {
+		return fmt.Errorf("投稿已审核，但回复 Issue #%d 失败: %w（可补充 Token 后重试，或手动回复并关闭）", sub.IssueNumber, err)
+	}
+	fmt.Printf("已在 Issue #%d 回复审核结果并关闭\n", sub.IssueNumber)
+	return nil
+}
+
+// approveReply 生成通过投稿时的 Issue 回复文案。
+func approveReply(sub model.Submission, blogID int64, created bool) string {
+	name := strings.TrimSpace(sub.Name)
+	page := strings.TrimRight(export.SiteURL, "/") + "/b/" + export.Slug(sub.URLKey) + "/"
+	var b strings.Builder
+	fmt.Fprintf(&b, "感谢投稿！「%s」已收录到 %s 目录 🎉\n\n", name, export.SiteName)
+	if created {
+		fmt.Fprintf(&b, "- 博客名称：%s\n- 博客地址：%s\n- 博客页面：%s\n", name, strings.TrimSpace(sub.URL), page)
+	} else {
+		fmt.Fprintf(&b, "- 博客地址：%s 之前已在目录中，本次只做了关联，未重复收录\n- 博客页面：%s\n", strings.TrimSpace(sub.URL), page)
+	}
+	b.WriteString("\n如果名称、标签或 RSS 需要更正，直接回复这条 Issue 即可。\n—— 自动消息")
+	return b.String()
+}
+
+// rejectReply 生成拒绝投稿时的 Issue 回复文案。
+func rejectReply(sub model.Submission, note string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "感谢投稿。经审核，暂时没有收录「%s」（%s）。\n\n", strings.TrimSpace(sub.Name), strings.TrimSpace(sub.URL))
+	fmt.Fprintf(&b, "原因：%s\n\n", strings.TrimSpace(note))
+	b.WriteString("修正后欢迎重新提交，谢谢理解。\n—— 自动消息")
+	return b.String()
 }
 
 func runReviewPull(dbPath, repo, token, label, apiBase string, limit int) error {
@@ -543,7 +608,8 @@ func dispatchOverride(args []string) error {
 	tags := fs.String("tags", "", "set：覆盖标签，分号分隔")
 	feed := fs.String("feed", "", "set：覆盖 RSS 地址")
 	hidden := fs.String("hidden", "", "set：是否隐藏（true / false）")
-	field := fs.String("field", "all", "clear：要清除的字段 name / tags / feed / hidden / all")
+	featured := fs.String("featured", "", "set：是否设为首页精选（true / false）")
+	field := fs.String("field", "all", "clear：要清除的字段 name / tags / feed / hidden / featured / all")
 	if err := fs.Parse(rest); err != nil {
 		return err
 	}
@@ -554,7 +620,7 @@ func dispatchOverride(args []string) error {
 		provided := map[string]bool{}
 		fs.Visit(func(f *flag.Flag) {
 			switch f.Name {
-			case "name", "tags", "feed", "hidden":
+			case "name", "tags", "feed", "hidden", "featured":
 				provided[f.Name] = true
 			}
 		})
@@ -570,6 +636,9 @@ func dispatchOverride(args []string) error {
 		}
 		if provided["hidden"] {
 			values["hidden"] = *hidden
+		}
+		if provided["featured"] {
+			values["featured"] = *featured
 		}
 		return runOverrideSet(*db, *site, *urlKey, values)
 	case "clear":
@@ -608,7 +677,7 @@ func runOverrideSet(dbPath, siteDir, urlKey string, values map[string]string) er
 		return fmt.Errorf("请用 -url-key 指定博客域名")
 	}
 	if len(values) == 0 {
-		return fmt.Errorf("请至少指定一个要覆盖的字段：-name / -tags / -feed / -hidden")
+		return fmt.Errorf("请至少指定一个要覆盖的字段：-name / -tags / -feed / -hidden / -featured")
 	}
 	s, err := store.Open(dbPath)
 	if err != nil {
@@ -634,7 +703,7 @@ func runOverrideSet(dbPath, siteDir, urlKey string, values map[string]string) er
 	if err != nil {
 		return err
 	}
-	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d），OPML %d 条\n", exp.Blogs, exp.Active, exp.Dead, exp.OPML)
+	printExport(exp)
 	return nil
 }
 
@@ -661,7 +730,7 @@ func runOverrideClear(dbPath, siteDir, urlKey, field string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d），OPML %d 条\n", exp.Blogs, exp.Active, exp.Dead, exp.OPML)
+	printExport(exp)
 	return nil
 }
 
@@ -675,9 +744,7 @@ func runExport(dbPath, siteDir string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("导出完成: %d 个博客（活跃 %d / 疑似失效 %d / 其他 %d），%d 个标签，OPML %d 条\n",
-		exp.Blogs, exp.Active, exp.Dead, exp.Other, exp.Tags, exp.OPML)
-	fmt.Printf("文章数据: 共 %d 篇（已成功抓取 %d 个博客），最新列表 %d 条\n", exp.Posts, exp.CrawledBlogs, exp.Latest)
+	printExport(exp)
 	return nil
 }
 

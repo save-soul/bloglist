@@ -1,5 +1,5 @@
 // Package export 把 SQLite 中的博客与文章导出为站点可消费的静态文件：
-// site/src/data/blogs.json、posts.json、blogPosts.json 与 site/public/feed.opml。
+// site/src/data/blogs.json、posts.json、blogPosts.json，以及 site/public/feed.opml 与 feed.xml。
 package export
 
 import (
@@ -22,8 +22,13 @@ import (
 
 const (
 	UpstreamRepo = "https://github.com/timqian/chinese-independent-blogs"
-	maxLatest    = 300
-	maxPerBlog   = 8
+	// 站点自身的名称与地址，需与 site/src/consts.ts 保持一致（用于 feed.xml 与回复文案）。
+	SiteURL     = "https://sameway.org"
+	SiteName    = "同路 SameWay"
+	SiteTagline = "写博客的人，都在同一条路上。"
+	maxLatest   = 300
+	maxPerBlog  = 8
+	maxFeed     = 100
 )
 
 type siteBlog struct {
@@ -35,6 +40,7 @@ type siteBlog struct {
 	Feed         string   `json:"feed,omitempty"`
 	Tags         []string `json:"tags"`
 	Status       string   `json:"status"`
+	Featured     bool     `json:"featured,omitempty"`
 	FailReason   string   `json:"failReason,omitempty"`
 	Source       string   `json:"source"`
 	FirstSeen    string   `json:"firstSeen"`
@@ -71,6 +77,8 @@ type Report struct {
 	Posts        int
 	CrawledBlogs int
 	Latest       int
+	Featured     int
+	FeedItems    int
 }
 
 // Export 生成站点数据文件。
@@ -154,6 +162,9 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		if strings.TrimSpace(b.LastOkAt) != "" {
 			rep.CrawledBlogs++
 		}
+		if b.Featured {
+			rep.Featured++
+		}
 		indexByID[b.ID] = len(items)
 		items = append(items, siteBlog{
 			ID:         b.ID,
@@ -164,6 +175,7 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 			Feed:       feed,
 			Tags:       tags,
 			Status:     status,
+			Featured:   b.Featured,
 			FailReason: strings.TrimSpace(b.FailReason),
 			Source:     b.Source,
 			FirstSeen:  b.FirstSeen,
@@ -246,6 +258,11 @@ func Export(s *store.Store, siteDir, generatedAt string) (Report, error) {
 		return rep, err
 	}
 	rep.OPML = n
+	fn, err := writeFeed(filepath.Join(siteDir, "public", "feed.xml"), generatedAt, now, items, latest)
+	if err != nil {
+		return rep, err
+	}
+	rep.FeedItems = fn
 	return rep, nil
 }
 
@@ -354,7 +371,7 @@ func writeOPML(path string, items []siteBlog) (int, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return 0, err
 	}
-	doc := opmlDoc{Version: "2.0", Head: opmlHead{Title: "独立博客导航 · 订阅列表"}}
+	doc := opmlDoc{Version: "2.0", Head: opmlHead{Title: SiteName + " · 订阅列表"}}
 	for _, it := range items {
 		if it.Status != "active" || it.Feed == "" {
 			continue
@@ -373,6 +390,115 @@ func writeOPML(path string, items []siteBlog) (int, error) {
 	data := append([]byte(xml.Header), out...)
 	data = append(data, '\n')
 	return len(doc.Body.Outlines), os.WriteFile(path, data, 0o644)
+}
+
+// Slug 返回博客域名对应的静态路径 slug（与站点 /b/<slug>/ 一致）。
+func Slug(urlKey string) string { return slugify(urlKey) }
+
+// feedPubDate 把文章发布时间转为 RFC 1123 格式（无法解析时用抓取时间兜底，仍无效则返回空串）。
+func feedPubDate(p latestPost) string {
+	for _, raw := range []string{p.PublishedAt, p.FetchedAt} {
+		if raw == "" {
+			continue
+		}
+		if t, err := time.Parse(time.RFC3339, raw); err == nil {
+			return t.UTC().Format(time.RFC1123Z)
+		}
+	}
+	return ""
+}
+
+type rssDoc struct {
+	XMLName xml.Name   `xml:"rss"`
+	Version string     `xml:"version,attr"`
+	Atom    string     `xml:"xmlns:atom,attr"`
+	Channel rssChannel `xml:"channel"`
+}
+
+type rssChannel struct {
+	Title         string    `xml:"title"`
+	Link          string    `xml:"link"`
+	Description   string    `xml:"description"`
+	Language      string    `xml:"language"`
+	LastBuildDate string    `xml:"lastBuildDate"`
+	Generator     string    `xml:"generator"`
+	AtomLink      rssAtom   `xml:"atom:link"`
+	Items         []rssItem `xml:"item"`
+}
+
+type rssAtom struct {
+	Href string `xml:"href,attr"`
+	Rel  string `xml:"rel,attr"`
+	Type string `xml:"type,attr"`
+}
+
+type rssItem struct {
+	Title   string  `xml:"title"`
+	Link    string  `xml:"link"`
+	GUID    rssGUID `xml:"guid"`
+	PubDate string  `xml:"pubDate,omitempty"`
+	Source  *rssSrc `xml:"source,omitempty"`
+}
+
+type rssGUID struct {
+	IsPermaLink string `xml:"isPermaLink,attr"`
+	Value       string `xml:",chardata"`
+}
+
+type rssSrc struct {
+	URL  string `xml:"url,attr"`
+	Name string `xml:",chardata"`
+}
+
+// writeFeed 写出站点级 RSS（最新 maxFeed 篇文章的聚合时间线），供阅读器直接订阅本站。
+func writeFeed(path, generatedAt string, now time.Time, items []siteBlog, latest []latestPost) (int, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return 0, err
+	}
+	doc := rssDoc{
+		Version: "2.0",
+		Atom:    "http://www.w3.org/2005/Atom",
+		Channel: rssChannel{
+			Title:         SiteName,
+			Link:          SiteURL + "/",
+			Description:   SiteTagline + "中文独立博客目录的最新文章聚合。",
+			Language:      "zh-CN",
+			LastBuildDate: now.UTC().Format(time.RFC1123Z),
+			Generator:     "bloglist",
+			AtomLink:      rssAtom{Href: SiteURL + "/feed.xml", Rel: "self", Type: "application/rss+xml"},
+		},
+	}
+	bySlug := make(map[string]siteBlog, len(items))
+	for _, it := range items {
+		bySlug[it.Slug] = it
+	}
+	for _, p := range latest {
+		if len(doc.Channel.Items) >= maxFeed {
+			break
+		}
+		if !strings.HasPrefix(p.URL, "http://") && !strings.HasPrefix(p.URL, "https://") {
+			continue
+		}
+		b, ok := bySlug[p.BlogSlug]
+		if !ok {
+			continue
+		}
+		it := rssItem{
+			Title:   p.Title,
+			Link:    p.URL,
+			GUID:    rssGUID{IsPermaLink: "true", Value: p.URL},
+			PubDate: feedPubDate(p),
+			Source:  &rssSrc{URL: SiteURL + "/b/" + p.BlogSlug + "/", Name: b.Name},
+		}
+		doc.Channel.Items = append(doc.Channel.Items, it)
+	}
+	out, err := xml.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		return 0, err
+	}
+	data := append([]byte(xml.Header), out...)
+	data = append(data, '\n')
+	return len(doc.Channel.Items), os.WriteFile(path, data, 0o644)
 }
 
 // slugify 生成用于静态路径的 slug：保留字母、数字、点、连字符与中日韩文字，其余替换为连字符。

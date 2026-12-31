@@ -1,7 +1,8 @@
-// Package submission 解析 GitHub Issue 形式的投稿，并通过 GitHub REST API 拉取待处理的投稿 Issue。
+// Package submission 解析 GitHub Issue 形式的投稿，并通过 GitHub REST API 拉取、回复与关闭投稿 Issue。
 package submission
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -341,4 +342,81 @@ func FetchSubmissionIssues(ctx context.Context, client *http.Client, opts FetchO
 // IssueURL 返回 Issue 的网页地址（用于 -repo 输出）。
 func IssueURL(repo string, number int) string {
 	return "https://github.com/" + strings.Trim(strings.TrimSpace(repo), "/") + "/issues/" + url.PathEscape(fmt.Sprint(number))
+}
+
+// ReplyOptions 控制一次 Issue 回复 / 关闭操作。
+type ReplyOptions struct {
+	APIBase string // 默认 https://api.github.com
+	Repo    string // owner/name
+	Token   string // 需要写权限的 GitHub Token
+}
+
+// ReplyAndCloseIssue 先在投稿 Issue 下发表审核结果评论，再关闭 Issue。
+// 评论失败时不会关闭，避免投稿人看到静默关闭却没有说明。
+func ReplyAndCloseIssue(ctx context.Context, client *http.Client, opts ReplyOptions, number int, comment string) error {
+	if client == nil {
+		client = &http.Client{}
+	}
+	base := strings.TrimRight(strings.TrimSpace(opts.APIBase), "/")
+	if base == "" {
+		base = "https://api.github.com"
+	}
+	repo := strings.Trim(strings.TrimSpace(opts.Repo), "/")
+	if repo == "" || !strings.Contains(repo, "/") {
+		return fmt.Errorf("请用 -repo owner/name 指定仓库")
+	}
+	if number <= 0 {
+		return fmt.Errorf("无效的 Issue 编号: %d", number)
+	}
+	comment = strings.TrimSpace(comment)
+	if comment == "" {
+		return fmt.Errorf("回复内容不能为空")
+	}
+	issueURL := fmt.Sprintf("%s/repos/%s/issues/%d", base, repo, number)
+	if err := githubWrite(ctx, client, opts.Token, http.MethodPost, issueURL+"/comments", map[string]string{"body": comment}); err != nil {
+		return fmt.Errorf("评论 Issue #%d 失败: %w", number, err)
+	}
+	if err := githubWrite(ctx, client, opts.Token, http.MethodPatch, issueURL, map[string]string{"state": "closed"}); err != nil {
+		return fmt.Errorf("已评论但关闭 Issue #%d 失败: %w", number, err)
+	}
+	return nil
+}
+
+// githubWrite 发送一个带 JSON 请求体的 GitHub 写操作，要求 2xx 响应。
+func githubWrite(ctx context.Context, client *http.Client, token, method, u string, payload any) error {
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+	req.Header.Set("User-Agent", "bloglist-submit/0.1")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return fmt.Errorf("请求 GitHub 失败: %w", err)
+	}
+	respBody, rerr := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	resp.Body.Close()
+	if rerr != nil {
+		return fmt.Errorf("读取 GitHub 响应失败: %w", rerr)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		msg := strings.TrimSpace(string(respBody))
+		if len(msg) > 300 {
+			msg = msg[:300]
+		}
+		if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+			return fmt.Errorf("GitHub API 返回 HTTP %d（需要带 repo 写权限的 GITHUB_TOKEN 或 -token）: %s", resp.StatusCode, msg)
+		}
+		return fmt.Errorf("GitHub API 返回 HTTP %d: %s", resp.StatusCode, msg)
+	}
+	return nil
 }

@@ -122,3 +122,33 @@ func TestOverrideWorkflow(t *testing.T) {
 		t.Errorf("不存在的域名应报错")
 	}
 }
+
+func TestFeaturedOverride(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "feat.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer s.Close()
+	now := "2026-12-31T12:00:00Z"
+	if _, err := s.Apply([]model.CSVRow{{Name: "Alpha", URL: "https://alpha.example"}},
+		map[string]model.UpstreamStatus{"alpha.example": {State: model.StateActive}}, now); err != nil {
+		t.Fatalf("Apply: %v", err)
+	}
+	if _, v, err := s.SetOverride("alpha.example", "featured", "true", now); err != nil || v != "1" {
+		t.Fatalf("set featured: %q %v", v, err)
+	}
+	blogs, _ := s.ListBlogs()
+	if len(blogs) != 1 || !blogs[0].Featured || blogs[0].Hidden {
+		t.Fatalf("featured 覆盖未生效: %+v", blogs)
+	}
+	if _, _, err := s.SetOverride("alpha.example", "featured", "maybe", now); err == nil {
+		t.Errorf("非法 featured 值应报错")
+	}
+	if n, err := s.ClearOverride("alpha.example", "featured", now); err != nil || n != 1 {
+		t.Fatalf("clear featured: n=%d err=%v", n, err)
+	}
+	blogs, _ = s.ListBlogs()
+	if blogs[0].Featured {
+		t.Errorf("清除后不应再是精选")
+	}
+}

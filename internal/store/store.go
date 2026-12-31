@@ -340,7 +340,8 @@ func (s *Store) ListBlogs() ([]model.Blog, error) {
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='name'), ''),
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='tags'), ''),
 		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='feed'), ''),
-		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='hidden'), '0')
+		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='hidden'), '0'),
+		  COALESCE((SELECT value FROM blog_overrides o WHERE o.blog_id=b.id AND o.field='featured'), '0')
 		FROM blogs b ORDER BY b.id`)
 	if err != nil {
 		return nil, err
@@ -349,12 +350,13 @@ func (s *Store) ListBlogs() ([]model.Blog, error) {
 	var out []model.Blog
 	for rows.Next() {
 		var b model.Blog
-		var hidden string
+		var hidden, featured string
 		if err := rows.Scan(&b.ID, &b.URLKey, &b.Name, &b.URL, &b.FeedURL, &b.TagsRaw, &b.Source, &b.UpstreamState, &b.FailReason, &b.FirstSeen, &b.UpdatedAt, &b.LastOkAt, &b.CrawlError,
-			&b.OverrideName, &b.OverrideTags, &b.OverrideFeed, &hidden); err != nil {
+			&b.OverrideName, &b.OverrideTags, &b.OverrideFeed, &hidden, &featured); err != nil {
 			return nil, err
 		}
 		b.Hidden = hidden == "1" || strings.EqualFold(hidden, "true")
+		b.Featured = featured == "1" || strings.EqualFold(featured, "true")
 		out = append(out, b)
 	}
 	return out, rows.Err()

@@ -2,6 +2,9 @@
 import Base from '../layouts/Base.astro';
 import { formatDateTime, generatedAt } from '../lib/data';
 import { latestPosts, totalPosts, crawledBlogs } from '../lib/posts';
+import { PAGE_SIZE } from '../consts';
+
+const initialShown = Math.min(latestPosts.length, PAGE_SIZE);
 ---
 
 <Base title="最新文章" description="中文独立博客的最新文章时间线，按发布时间排序。">
@@ -11,7 +14,7 @@ import { latestPosts, totalPosts, crawledBlogs } from '../lib/posts';
       <h1>最近写了什么</h1>
       <p class="lede">
         来自各博客 RSS 的文章时间线，按发布时间排序。已抓取 {totalPosts} 篇文章，覆盖 {crawledBlogs}
-        个博客；数据更新于 {formatDateTime(generatedAt)}。
+        个博客；数据更新于 {formatDateTime(generatedAt)}。也可以用 <a href="/feed.xml">RSS</a> 订阅本站。
       </p>
     </header>
 
@@ -19,27 +22,62 @@ import { latestPosts, totalPosts, crawledBlogs } from '../lib/posts';
       latestPosts.length === 0 ? (
         <p class="empty">还没有抓取到文章，稍后再来看看。</p>
       ) : (
-        <ol class="post-list">
-          {latestPosts.map((p) => (
-            <li class="post">
-              <time class="date mono" datetime={p.publishedAt || p.fetchedAt}>
-                {p.date}
-              </time>
-              <div class="body">
-                <a class="title" href={p.url} target="_blank" rel="noopener">
-                  {p.title}
-                </a>
-                <a class="blog" href={`/b/${p.blogSlug}/`}>
-                  {p.blog}
-                </a>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <>
+          <p class="listhead">
+            共 <strong>{latestPosts.length}</strong> 篇 · 已显示
+            <strong id="shown">{initialShown}</strong> 篇
+          </p>
+          <ol class="post-list">
+            {latestPosts.map((p, i) => (
+              <li class="post" hidden={i >= initialShown}>
+                <time class="date mono" datetime={p.publishedAt || p.fetchedAt}>
+                  {p.date}
+                </time>
+                <div class="body">
+                  <a class="title" href={p.url} target="_blank" rel="noopener">
+                    {p.title}
+                  </a>
+                  <a class="blog" href={`/b/${p.blogSlug}/`}>
+                    {p.blog}
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <button type="button" id="more" class="more-btn" data-page={PAGE_SIZE} hidden>
+            显示更多
+          </button>
+        </>
       )
     }
   </div>
 </Base>
+
+<script>
+  const PAGE = Number((document.getElementById('more') as HTMLButtonElement | null)?.dataset.page) || 60;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.post-list .post'));
+  const more = document.getElementById('more') as HTMLButtonElement | null;
+  const shownEl = document.getElementById('shown');
+  let shown = PAGE;
+
+  function sync() {
+    for (let i = 0; i < rows.length; i++) {
+      rows[i].hidden = i >= shown;
+    }
+    if (shownEl) shownEl.textContent = String(Math.min(rows.length, shown));
+    if (more) {
+      const rest = Math.max(0, rows.length - shown);
+      more.hidden = rest <= 0;
+      more.textContent = `显示更多（还有 ${rest} 篇）`;
+    }
+  }
+
+  more?.addEventListener('click', () => {
+    shown += PAGE;
+    sync();
+  });
+  sync();
+</script>
 
 <style>
   .latest {
@@ -62,9 +100,23 @@ import { latestPosts, totalPosts, crawledBlogs } from '../lib/posts';
     font-size: 14px;
     line-height: 1.75;
   }
+  .lede a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .listhead {
+    margin: 28px 0 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .listhead strong {
+    color: var(--fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
   .post-list {
     list-style: none;
-    margin: 32px 0 0;
+    margin: 0;
     padding: 0;
     border-top: 1px solid var(--line);
   }
@@ -74,6 +126,9 @@ import { latestPosts, totalPosts, crawledBlogs } from '../lib/posts';
     gap: 16px;
     padding: 13px 2px;
     border-bottom: 1px solid var(--line);
+  }
+  .post[hidden] {
+    display: none;
   }
   .date {
     font-size: 12px;

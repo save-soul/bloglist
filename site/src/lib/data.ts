@@ -17,6 +17,7 @@ export interface Blog {
   lastOkAt?: string;
   latestPostAt?: string;
   crawlError?: string;
+  featured?: boolean;
 }
 
 interface RawData {

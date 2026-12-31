@@ -10,7 +10,7 @@ import (
 )
 
 // OverrideFields 列出允许的覆盖字段。
-var OverrideFields = []string{"name", "tags", "feed", "hidden"}
+var OverrideFields = []string{"name", "tags", "feed", "hidden", "featured"}
 
 // ValidOverrideField 判断字段名是否为受支持的覆盖字段。
 func ValidOverrideField(field string) bool {
@@ -52,6 +52,15 @@ func normalizeOverrideValue(field, value string) (string, error) {
 			return "0", nil
 		default:
 			return "", fmt.Errorf("hidden 只接受 true / false")
+		}
+	case "featured":
+		switch strings.ToLower(v) {
+		case "1", "true", "yes", "on":
+			return "1", nil
+		case "0", "false", "no", "off":
+			return "0", nil
+		default:
+			return "", fmt.Errorf("featured 只接受 true / false")
 		}
 	default:
 		return "", fmt.Errorf("未知覆盖字段 %q（可用：%s）", field, strings.Join(OverrideFields, " / "))
