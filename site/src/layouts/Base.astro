@@ -75,7 +75,7 @@ const robots = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:larg
   <body>
     <header class="site-head">
       <div class="wrap">
-        <a class="brand" href="/">{SITE_TITLE}<span class="dot">.</span></a>
+        <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />{SITE_TITLE}<span class="dot">.</span></a>
         <nav aria-label="主导航">
           <a href="/">博客</a>
           <a href="/latest/">最新</a>
@@ -179,11 +179,20 @@ const robots = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:larg
     gap: 16px;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--serif);
     font-size: 19px;
     letter-spacing: 0.02em;
     font-weight: 600;
     color: var(--fg);
+  }
+  .brand-mark {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
   }
   .brand .dot {
     color: var(--accent);
@@ -224,6 +233,11 @@ const robots = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:larg
     }
     .brand {
       font-size: 17px;
+      gap: 6px;
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
     }
     nav {
       gap: 12px;

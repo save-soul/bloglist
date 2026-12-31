@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#1b1a17"/>
-  <circle cx="22" cy="32" r="4.5" fill="#fbfaf6"/>
-  <circle cx="40" cy="32" r="4.5" fill="#e0a173"/>
-  <path d="M22 32h18" stroke="#fbfaf6" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 两条来路（纸白 / 暖赭）在中间汇合，向上延伸为同一条路 -->
+  <path d="M17 49 C24 42 29 35 32 28 C32 23 32 18 32 14" fill="none" stroke="#fbfaf6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M47 49 C40 42 35 35 32 28" fill="none" stroke="#e0a173" stroke-width="4" stroke-linecap="round"/>
 </svg>

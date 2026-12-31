@@ -213,7 +213,7 @@ cd site && npm run build
 - JSON-LD（Schema.org）构建期内联：首页输出 `WebSite`（含 `?q={search_term_string}` 的 SearchAction）+ `Organization` + `CollectionPage`；博客、标签、最新文章、投稿、关于页输出 `WebPage` / `CollectionPage` / `AboutPage` + `BreadcrumbList`；标签页与时间线附加 `ItemList`（标签页取前 60 个，时间线取当前页 60 篇）。
 - 首页搜索支持 `/?q=关键词` 直达，输入时同步到地址栏，可作为 SearchAction 目标。
 - `sitemap.xml` 每条 URL 带 `lastmod`：博客页取最近文章 / 最近成功抓取的日期，时间线分页取该页最后一篇的发布日期；`/submit/` 与 `/about/` 省略 `lastmod`。
-- 图标：`favicon.svg`、`apple-touch-icon`（`icon-192.png`）、Organization logo（`icon-512.png`）。
+- 图标与标志：`favicon.svg` 为标志源文件（墨色圆角方块内，纸白与暖赭两条路在中间汇合、向上延伸为同一条路，取「同路」之意）；页头、`apple-touch-icon`（`icon-192.png`）、Organization logo（`icon-512.png`）与分享图 `og.png` 均由它派生。
 
 ## 后续计划（P4）
 
