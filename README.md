@@ -120,7 +120,7 @@ npx astro preview        # http://localhost:4321
 
 ### Cloudflare Pages（或 Vercel / Netlify 等静态托管）
 
-0. 构建前在 `site/src/consts.ts` 配置 `SITE_REPO`（如 `yourname/bloglist`）启用投稿页的 GitHub 按钮；需要邮件投稿再填 `CONTACT_EMAIL`。
+0. 投稿配置在 `site/src/consts.ts`：当前已配置 `SITE_REPO = 'save-soul/bloglist'`（启用投稿页的 GitHub 按钮）与 `CONTACT_EMAIL = 'withzeal@outlook.com'`（启用邮件投稿）。
 1. 把仓库推到 GitHub（仓库同时承载 `.github/ISSUE_TEMPLATE/submit-blog.yml` 投稿表单），在 Pages 新建项目：Root directory 填 `site`，Build command 填 `npm run build`，Output directory 填 `dist`，环境变量 `NODE_VERSION=22`。
 2. Pages 的构建只运行 Astro，**不跑 Go 同步与抓取**；`site/src/data/*.json`、`site/public/feed.opml` 与 `site/public/feed.xml` 随仓库提交即可（`sitemap.xml` 在 Astro 构建时生成）。每天在本地或自己的服务器执行 `sync` / `crawl`，提交并推送后 Pages 自动重新构建。
 3. 想全自动：在 VPS 的 crontab 里执行 `sync` / `crawl` + `npm run build`，再用 `npx wrangler pages deploy dist` 推送。
@@ -177,7 +177,7 @@ cd site && npm run build
 
 ## 后续计划（P4）
 
-- 首次部署与自动发布流程（域名 `sameway.org`、Pages 项目与 DNS 已就绪但尚未接入）；投稿配置 `SITE_REPO` / `CONTACT_EMAIL` 待填。
+- 首次部署与自动发布流程（域名 `sameway.org`、Pages 项目与 DNS 接入）；投稿的 GitHub Issue 与邮件入口已配置（`SITE_REPO` / `CONTACT_EMAIL`）。
 - 审核结果通知（邮件 / Webhook），以及 `review pull` 的增量拉取与标签同步。
 - 增长向功能：博客认领、自选标签、精选专题页、按标签的独立 RSS。
 

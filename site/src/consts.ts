@@ -8,10 +8,10 @@ export const UPSTREAM_REPO = 'https://github.com/timqian/chinese-independent-blo
 
 // 站点自己的代码仓库（owner/name）。配置后 /submit/ 会显示「在 GitHub 上提交」按钮，
 // 生成的 Issue 标题以「[收录]」开头；配合 `bloglist review pull -repo owner/name` 导入审核队列。
-export const SITE_REPO = '';
+export const SITE_REPO = 'save-soul/bloglist';
 
 // 可选：公开的联系邮箱，用于没有 GitHub 账号的投稿人发送投稿内容。
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'withzeal@outlook.com';
 
 // 每页条数：首页/标签页渐进加载每次展开的博客数，也是 /latest/ 时间线静态分页的每页篇数。
 export const PAGE_SIZE = 60;
