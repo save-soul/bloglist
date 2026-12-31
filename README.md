@@ -118,9 +118,9 @@ npx astro preview        # http://localhost:4321
 仓库内已配置两个 workflow，由 GitHub Actions 代替本机定时任务：
 
 - `.github/workflows/update.yml`（定时 + 手动）
-  - 每 3 小时第 7 分（UTC）执行 `crawl`；每天北京时间 04:20 执行 `sync`；每天北京时间 09:00 执行 `review pull`。
+  - 每 3 小时整点（UTC，北京时间 08:00 / 11:00 / … / 05:00）执行 `crawl`；每天北京时间 04:00 执行 `sync`；每天北京时间 09:00 执行 `review pull`。
   - 也可以在 Actions 页面手动 Run workflow，选择 `all / crawl / sync / pull`。
-  - 抓取节奏定为每 3 小时（约 8 次/天）：`crawl` 每次都会刷新 `generatedAt` / `lastOkAt`，而新文章几乎每小时都有，若每小时提交一次数据，很快就会用满 Cloudflare Pages 免费版每月 500 次的构建额度。需要更快更新可以把 cron 改回 `7 * * * *`。
+  - 抓取节奏定为每 3 小时（约 8 次/天）：`crawl` 每次都会刷新 `generatedAt` / `lastOkAt`，而新文章几乎每小时都有，若每小时提交一次数据，很快就会用满 Cloudflare Pages 免费版每月 500 次的构建额度。需要更快更新可以把 cron 改回 `0 * * * *`。
 - `.github/workflows/review.yml`（手动审核）
   - 在 Actions 页面 Run workflow，填 `issue`（Issue 编号）、`action`（`approve` / `reject`）与 `note`（拒绝原因，`reject` 时必填）；workflow 自动执行：`review pull` 导入 → 按 Issue 编号审核 → 在 Issue 下回复并关闭 → 导出并推送数据。
   - 使用 Actions 内置 `github.token`（workflow 已声明 `contents: write` 与 `issues: write`），不需要另配 PAT。
@@ -135,10 +135,10 @@ npx astro preview        # http://localhost:4321
 如果不用 GitHub Actions，也可以在本机或 VPS 上定时执行：
 
 ```cron
-# 每天 04:20 同步上游名单并重建站点
-20 4 * * * cd /path/to/bloglist && go run ./cmd/bloglist sync && (cd site && npm run build)
-# 每小时抓取到期博客
-7 * * * * cd /path/to/bloglist && go run ./cmd/bloglist crawl
+# 每天 04:00 同步上游名单并重建站点
+0 4 * * * cd /path/to/bloglist && go run ./cmd/bloglist sync && (cd site && npm run build)
+# 每小时整点抓取到期博客
+0 * * * * cd /path/to/bloglist && go run ./cmd/bloglist crawl
 # 可选：每天 09:00 把新的投稿 Issue 导入待审核队列（审核仍需人工执行 review approve / reject）
 0 9 * * * cd /path/to/bloglist && GITHUB_TOKEN=xxx go run ./cmd/bloglist review pull -repo owner/name
 ```
