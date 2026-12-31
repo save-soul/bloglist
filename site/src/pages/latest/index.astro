@@ -1,0 +1,17 @@
+---
+import LatestTimeline from '../../components/LatestTimeline.astro';
+import { allPosts, totalPosts, crawledBlogs } from '../../lib/posts';
+import { pageCount } from '../../lib/pagination';
+import { PAGE_SIZE } from '../../consts';
+
+const totalPages = pageCount(allPosts.length, PAGE_SIZE);
+---
+
+<LatestTimeline
+  posts={allPosts.slice(0, PAGE_SIZE)}
+  page={1}
+  totalPages={totalPages}
+  timelineCount={allPosts.length}
+  totalPosts={totalPosts}
+  crawledBlogs={crawledBlogs}
+/>

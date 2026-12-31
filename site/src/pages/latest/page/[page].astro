@@ -1,0 +1,30 @@
+---
+import LatestTimeline from '../../../components/LatestTimeline.astro';
+import { allPosts, totalPosts, crawledBlogs } from '../../../lib/posts';
+import { pageCount } from '../../../lib/pagination';
+import { PAGE_SIZE } from '../../../consts';
+
+export function getStaticPaths() {
+  const totalPages = pageCount(allPosts.length, PAGE_SIZE);
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const page = i + 2;
+    return { params: { page: String(page) }, props: { page } };
+  });
+}
+
+interface Props {
+  page: number;
+}
+const { page } = Astro.props;
+const totalPages = pageCount(allPosts.length, PAGE_SIZE);
+const start = (page - 1) * PAGE_SIZE;
+---
+
+<LatestTimeline
+  posts={allPosts.slice(start, start + PAGE_SIZE)}
+  page={page}
+  totalPages={totalPages}
+  timelineCount={allPosts.length}
+  totalPosts={totalPosts}
+  crawledBlogs={crawledBlogs}
+/>
