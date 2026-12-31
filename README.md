@@ -11,7 +11,7 @@
 - **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页、标签总览与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
 - **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 时间线导出全部分片并静态分页（每页 60 篇）；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
 - **自动化运营**：GitHub Actions 定时 `sync` / `crawl` / `review pull` 并自动提交数据（SQLite 通过 Actions 缓存持久化，有实质变化才提交）；Actions 页面手动 Run workflow 在线审核投稿（按 Issue 编号通过 / 拒绝并回复关闭）。
-- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 只提交 5 个核心入口 + 近 365 天有文章的活跃博客页（当前 824 条），薄内容标签页与时间线深分页 `noindex,follow`。
+- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 只提交 5 个核心入口 + 近 365 天有文章的活跃博客页（构建时按规则自动生成，条数随数据变化），薄内容标签页与时间线深分页 `noindex,follow`。
 
 ## 目录结构
 
@@ -28,6 +28,7 @@ internal/export/        导出 site/src/data/*.json、site/public/feed.opml 与 
 .github/workflows/update.yml  GitHub Actions 定时任务：sync / crawl / review pull 并自动提交数据
 .github/workflows/review.yml  GitHub Actions 手动审核：按 Issue 编号 approve / reject 并回复关闭
 scripts/data-changed.mjs 判断导出数据是否有实质变化（忽略时间戳，供 Actions 决定是否提交）
+scripts/check-sitemap.mjs 构建后校验 sitemap.xml 是否符合自动生成规则（`npm run build` 自动执行）
 data/blogs.db           SQLite 单一事实源（gitignored，注意备份）
 data/snapshots/         上游原始文件快照，仅内容变化时写入（gitignored）
 site/                   Astro 静态站
@@ -35,7 +36,7 @@ site/                   Astro 静态站
   src/lib/seo.ts        站点级 SEO 常量与 JSON-LD 构造工具
   src/pages/submit.astro 投稿页（表单生成 Issue / 复制内容）
   src/pages/404.astro   自定义 404 页（noindex）
-  src/pages/sitemap.xml.ts 构建时生成 /sitemap.xml（只收核心入口 + 近 365 天有文章的活跃博客页，按页输出 lastmod）
+  src/pages/sitemap.xml.ts 构建时自动生成 /sitemap.xml（只收核心入口 + 近 365 天有文章的活跃博客页，按页输出 lastmod；无需手动维护）
   src/data/blogs.json   生成产物（需提交）
   src/data/posts.json   生成产物（需提交，时间线元信息）
   src/data/posts/       生成产物（需提交，shard-XXXX.json 全量时间线分片）
@@ -154,7 +155,7 @@ npx astro preview        # http://localhost:4321
 
 0. 投稿配置在 `site/src/consts.ts`：当前已配置 `SITE_REPO = 'save-soul/bloglist'`（启用投稿页的 GitHub 按钮）与 `CONTACT_EMAIL = 'withzeal@outlook.com'`（启用邮件投稿）。
 1. 把仓库推到 GitHub（仓库同时承载 `.github/ISSUE_TEMPLATE/submit-blog.yml` 投稿表单），在 Pages 新建项目：Root directory 填 `site`，Build command 填 `npm run build`，Output directory 填 `dist`，环境变量 `NODE_VERSION=22`。
-2. Pages 的构建只运行 Astro，**不跑 Go 同步与抓取**；`site/src/data/*.json`、`site/public/feed.opml` 与 `site/public/feed.xml` 随仓库提交即可（`sitemap.xml` 在 Astro 构建时生成）。数据更新由 GitHub Actions（见「定时运行（GitHub Actions）」）自动执行并提交推送，推送后 Pages 自动重新构建；也可以手动在本地执行 `sync` / `crawl` 后提交。
+2. Pages 的构建只运行 `npm run build`（Astro 构建 + sitemap 规则校验），**不跑 Go 同步与抓取**；`site/src/data/*.json`、`site/public/feed.opml` 与 `site/public/feed.xml` 随仓库提交即可（`sitemap.xml` 在每次构建时按规则自动生成，无需手动维护）。数据更新由 GitHub Actions（见「定时运行（GitHub Actions）」）自动执行并提交推送，推送后 Pages 自动重新构建；也可以手动在本地执行 `sync` / `crawl` 后提交。
 3. 想全自动：在 VPS 的 crontab 里执行 `sync` / `crawl` + `npm run build`，再用 `npx wrangler pages deploy dist` 推送。
 
 ### 自己的 VPS
@@ -205,7 +206,7 @@ cd site && npm run build
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表（活跃且有 RSS 的博客，含本地收录）。
 - `feed.xml`：站点级 RSS 2.0，聚合最新 100 篇文章（标题、原文链接、发布时间、所属博客及站内博客页 `source`）；隐藏博客与无有效链接的条目不会进入。站点所有页面 `<head>` 带 RSS autodiscovery，页脚与 `/latest/` 也有订阅入口。
-- `sitemap.xml`：由 Astro 在构建时生成，按「内容目录而非网址列表」的思路只主动提交——5 个核心入口（`/`、`/latest/`、`/tags/`、`/submit/`、`/about/`）+ 活跃且最近一篇文章在 `BLOG_FRESH_DAYS`（365 天，见 `consts.ts`）内的博客页（当前 819），共 824 条。不提交：全部标签页（列表页，靠 `/tags/` 与站内链接发现）、`/latest/page/2/` 起的时间线深分页、疑似失效 / 长期未更新 / 尚无文章的博客页（仍可访问、可被抓取，只是不主动推送）。`robots.txt` 指向它。
+- `sitemap.xml`：由 Astro 在每次构建时按规则自动生成，**不需要也不应手动维护 URL 清单**，条数随数据自动变化。规则：只主动提交——5 个核心入口（`/`、`/latest/`、`/tags/`、`/submit/`、`/about/`）+ 活跃且最近一篇文章在 `BLOG_FRESH_DAYS`（365 天，见 `consts.ts`）内的博客页；365 天窗口以构建时刻为基准自动滚动。不提交：全部标签页（列表页，靠 `/tags/` 与站内链接发现）、`/latest/page/2/` 起的时间线深分页、疑似失效 / 长期未更新 / 尚无文章的博客页（仍可访问、可被抓取，只是不主动推送）。`robots.txt` 指向它。`npm run build` 末尾会自动运行 `scripts/check-sitemap.mjs` 校验产物是否符合上述规则（规则常量从 `consts.ts` 读取），不符合则构建失败；要调门槛只需改 `consts.ts` 里的 `BLOG_FRESH_DAYS`。
 
 ### SEO 与分享
 

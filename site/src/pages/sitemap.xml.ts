@@ -10,6 +10,10 @@ import { SITE_URL, BLOG_FRESH_DAYS } from '../consts';
 //   - /latest/page/2/ 起的深分页（已 noindex,follow，靠上一页 / 下一页链接发现）
 //   - 疑似失效、长期未更新或无文章的博客页（仍可访问、可被抓取，只是不主动推送）
 // lastmod 按页面实际内容计算（博客页取最近抓取 / 文章日期，标签页取组内最新）。
+//
+// 规则完全自动：每次 Astro 构建（含 Actions 推送数据后的 Pages 重建）都按上面的规则
+// 重新筛选博客，365 天窗口以构建时刻为基准自动滚动；不需要、也不要手动维护 URL 清单。
+// 唯一可调参数是 consts.ts 里的 BLOG_FRESH_DAYS（改门槛只改这一处）。
 
 interface Entry {
   loc: string;
@@ -40,7 +44,8 @@ function escapeXml(s: string): string {
 export const GET: APIRoute = () => {
   const base = SITE_URL.replace(/\/+$/, '');
   const generatedDay = day(generatedAt);
-  const now = Date.parse(generatedAt);
+  // 窗口以构建时刻为基准自动滚动（不依赖导出时间：即使数据长期未更新，陈旧博客也会自动退出）。
+  const now = Date.now();
   const freshCutoff = now - BLOG_FRESH_DAYS * 24 * 60 * 60 * 1000;
   const isFresh = (b: (typeof blogs)[number]): boolean => {
     if (b.status !== 'active' || !b.latestPostAt) return false;
