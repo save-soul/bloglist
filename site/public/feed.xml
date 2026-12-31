@@ -5,15 +5,190 @@
     <link>https://sameway.org/</link>
     <description>写博客的人，都在同一条路上。中文独立博客目录的最新文章聚合。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 13:50:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 21:12:40 +0000</lastBuildDate>
     <generator>bloglist</generator>
     <atom:link href="https://sameway.org/feed.xml" rel="self" type="application/rss+xml"></atom:link>
+    <item>
+      <title>2026 年终总结</title>
+      <link>https://bili33.top/posts/2026-year-end-summary/</link>
+      <guid isPermaLink="true">https://bili33.top/posts/2026-year-end-summary/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:27:30 +0000</pubDate>
+      <source url="https://sameway.org/b/bili33-top/">GamerNoTitle</source>
+    </item>
+    <item>
+      <title>新年陈祝杂辞</title>
+      <link>https://iluc.cn/posts/2027-01-01-00/</link>
+      <guid isPermaLink="true">https://iluc.cn/posts/2027-01-01-00/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/iluc-cn/">涵哲子居</source>
+    </item>
+    <item>
+      <title>编程 Agent 为什么会误诊问题：强线索锚定、前提验证与 Harness 设计</title>
+      <link>https://perrinyong.com/notes/agent-harness-context-overflow-retrospective/</link>
+      <guid isPermaLink="true">https://perrinyong.com/notes/agent-harness-context-overflow-retrospective/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
+    </item>
+    <item>
+      <title>从“君子不器”到后 AI 时代的黑客精神：技术人如何自处</title>
+      <link>https://perrinyong.com/notes/keep-your-identity-small-hacker-spirit/</link>
+      <guid isPermaLink="true">https://perrinyong.com/notes/keep-your-identity-small-hacker-spirit/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
+    </item>
+    <item>
+      <title>如何评估 Agent Harness：OpenCode 与 Codex 排查上下文溢出实录</title>
+      <link>https://perrinyong.com/notes/agent-harness-context-overflow-case-study/</link>
+      <guid isPermaLink="true">https://perrinyong.com/notes/agent-harness-context-overflow-case-study/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
+    </item>
+    <item>
+      <title>See The Forest 见林：面向人类与 AI Agent 的知识网络演化与博客系统</title>
+      <link>https://perrinyong.com/notes/see-the-forest-knowledge-network-evolution-blog-system/</link>
+      <guid isPermaLink="true">https://perrinyong.com/notes/see-the-forest-knowledge-network-evolution-blog-system/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
+    </item>
+    <item>
+      <title>2026年年度总结</title>
+      <link>https://www.kivinsae.com/2026/12/31/2026-12-31-Summary/</link>
+      <guid isPermaLink="true">https://www.kivinsae.com/2026/12/31/2026-12-31-Summary/</guid>
+      <pubDate>Thu, 31 Dec 2026 23:59:59 +0000</pubDate>
+      <source url="https://sameway.org/b/kivinsae-com/">Kivinsae&#39;s Nest</source>
+    </item>
+    <item>
+      <title>『在家』这一年</title>
+      <link>https://www.cssforest.org/2026/12/31/%E5%9C%A8%E5%AE%B6%E8%BF%99%E4%B8%80%E5%B9%B4.html</link>
+      <guid isPermaLink="true">https://www.cssforest.org/2026/12/31/%E5%9C%A8%E5%AE%B6%E8%BF%99%E4%B8%80%E5%B9%B4.html</guid>
+      <pubDate>Thu, 31 Dec 2026 23:52:00 +0000</pubDate>
+      <source url="https://sameway.org/b/cssforest-org/">CSS森林</source>
+    </item>
+    <item>
+      <title>macOS 27 到底要不要升？从一张几十毫瓦的功耗图说起</title>
+      <link>https://styunlen.cn/archives/post-1985.html</link>
+      <guid isPermaLink="true">https://styunlen.cn/archives/post-1985.html</guid>
+      <pubDate>Thu, 31 Dec 2026 19:28:48 +0000</pubDate>
+      <source url="https://sameway.org/b/styunlen-cn/">九仞之行</source>
+    </item>
+    <item>
+      <title>谨贺新年 2027</title>
+      <link>https://v1sta.xyz/artworks/v1sta-2027-new-year/</link>
+      <guid isPermaLink="true">https://v1sta.xyz/artworks/v1sta-2027-new-year/</guid>
+      <pubDate>Thu, 31 Dec 2026 19:01:55 +0000</pubDate>
+      <source url="https://sameway.org/b/v1sta-xyz/">景の域</source>
+    </item>
+    <item>
+      <title>AI 做小游戏：从 0 到 1，我是怎么做出《长坂坡》的</title>
+      <link>https://happyfou.com/posts/ai-mini-game-from-0-to-1/</link>
+      <guid isPermaLink="true">https://happyfou.com/posts/ai-mini-game-from-0-to-1/</guid>
+      <pubDate>Thu, 31 Dec 2026 17:02:00 +0000</pubDate>
+      <source url="https://sameway.org/b/happyfou-com/">元否的研究室</source>
+    </item>
+    <item>
+      <title>推翻我半年前的方案：彻底的 AI-Native，公司只剩 Builder 和 Seller</title>
+      <link>https://www.rowkey.cn/blog/2027/01/01/ai-native-builder-and-seller/</link>
+      <guid isPermaLink="true">https://www.rowkey.cn/blog/2027/01/01/ai-native-builder-and-seller/</guid>
+      <pubDate>Thu, 31 Dec 2026 16:40:00 +0000</pubDate>
+      <source url="https://sameway.org/b/rowkey-cn/">后端技术杂谈</source>
+    </item>
+    <item>
+      <title>CookieTap：把 Cookie 按你的规则交给 Agent</title>
+      <link>https://mok.moe/p/cookietap</link>
+      <guid isPermaLink="true">https://mok.moe/p/cookietap</guid>
+      <pubDate>Thu, 31 Dec 2026 16:23:00 +0000</pubDate>
+      <source url="https://sameway.org/b/mokeyjay-com/">Mokeyjay&#39;s Blog</source>
+    </item>
+    <item>
+      <title>迎着风，就得奔跑！</title>
+      <link>https://www.himiku.com/archives/seitokainoana.html</link>
+      <guid isPermaLink="true">https://www.himiku.com/archives/seitokainoana.html</guid>
+      <pubDate>Thu, 31 Dec 2026 16:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/himiku-com/">初之音</source>
+    </item>
+    <item>
+      <title>痴情笑我凡俗的人世终难解的关怀</title>
+      <link>https://xiaochopin.github.io/2027/01/01/newyear</link>
+      <guid isPermaLink="true">https://xiaochopin.github.io/2027/01/01/newyear</guid>
+      <pubDate>Thu, 31 Dec 2026 16:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/xiaochopin-github-io/">重生云</source>
+    </item>
+    <item>
+      <title>等了 182 天，等来半个补丁</title>
+      <link>https://lu.wiki/blog/2027-01-01-uitars-mcp-fix-never-shipped/</link>
+      <guid isPermaLink="true">https://lu.wiki/blog/2027-01-01-uitars-mcp-fix-never-shipped/</guid>
+      <pubDate>Thu, 31 Dec 2026 16:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/lu-wiki/">迷鹿 MiLu · Leo Lu</source>
+    </item>
+    <item>
+      <title>FoxThinking #43: 人是会思考的小麦</title>
+      <link>https://blog.southfox.me/2026/12/fox-thinking-43/index.html</link>
+      <guid isPermaLink="true">https://blog.southfox.me/2026/12/fox-thinking-43/index.html</guid>
+      <pubDate>Thu, 31 Dec 2026 15:59:00 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-southfox-me/">狐狸反走矣</source>
+    </item>
+    <item>
+      <title>当代码从宠物变成牲畜</title>
+      <link>https://farer.org/2026/12/31/pets-vs-cattle/</link>
+      <guid isPermaLink="true">https://farer.org/2026/12/31/pets-vs-cattle/</guid>
+      <pubDate>Thu, 31 Dec 2026 15:58:39 +0000</pubDate>
+      <source url="https://sameway.org/b/farer-org/">Stray Episode</source>
+    </item>
     <item>
       <title>magpie 的 modeldial 模型评分排行插件</title>
       <link>https://mok.moe/p/magpie-modeldial</link>
       <guid isPermaLink="true">https://mok.moe/p/magpie-modeldial</guid>
       <pubDate>Thu, 31 Dec 2026 15:58:00 +0000</pubDate>
       <source url="https://sameway.org/b/mokeyjay-com/">Mokeyjay&#39;s Blog</source>
+    </item>
+    <item>
+      <title>熊猫小A: 有赢有输，收获挺多，困惑不少。还活着，还在意，还想要。</title>
+      <link>https://blog.imalan.cn/archives/memo-20261231-2335/</link>
+      <guid isPermaLink="true">https://blog.imalan.cn/archives/memo-20261231-2335/</guid>
+      <pubDate>Thu, 31 Dec 2026 15:32:36 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-imalan-cn/">失眠海峡</source>
+    </item>
+    <item>
+      <title>谈谈Any-Gram的重构和拓展</title>
+      <link>https://kexue.fm/archives/12054</link>
+      <guid isPermaLink="true">https://kexue.fm/archives/12054</guid>
+      <pubDate>Thu, 31 Dec 2026 15:22:00 +0000</pubDate>
+      <source url="https://sameway.org/b/kexue-fm/">科学空间</source>
+    </item>
+    <item>
+      <title>把时间还给自己</title>
+      <link>https://blog.hancic.site/post/%E6%8A%8A%E6%97%B6%E9%97%B4%E8%BF%98%E7%BB%99%E8%87%AA%E5%B7%B1</link>
+      <guid isPermaLink="true">https://blog.hancic.site/post/%E6%8A%8A%E6%97%B6%E9%97%B4%E8%BF%98%E7%BB%99%E8%87%AA%E5%B7%B1</guid>
+      <pubDate>Thu, 31 Dec 2026 15:21:00 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-hancic-site/">寒蝉 Hancic</source>
+    </item>
+    <item>
+      <title>我的 Mac 截图工作流：自动存进 Eagle，Cmd+V 直接贴给 Claude Code</title>
+      <link>https://happyfou.com/posts/claude-code-cmd-v-paste-image/</link>
+      <guid isPermaLink="true">https://happyfou.com/posts/claude-code-cmd-v-paste-image/</guid>
+      <pubDate>Thu, 31 Dec 2026 15:17:32 +0000</pubDate>
+      <source url="https://sameway.org/b/happyfou-com/">元否的研究室</source>
+    </item>
+    <item>
+      <title>2026 Recap</title>
+      <link>https://61.life/2026/recap</link>
+      <guid isPermaLink="true">https://61.life/2026/recap</guid>
+      <pubDate>Thu, 31 Dec 2026 15:08:39 +0000</pubDate>
+      <source url="https://sameway.org/b/61-life/">61&#39;s life</source>
+    </item>
+    <item>
+      <title>2026-2027 元旦快乐!</title>
+      <link>https://www.moeworld.top/2026/12/31/2026-2027-%e5%85%83%e6%97%a6%e5%bf%ab%e4%b9%90/</link>
+      <guid isPermaLink="true">https://www.moeworld.top/2026/12/31/2026-2027-%e5%85%83%e6%97%a6%e5%bf%ab%e4%b9%90/</guid>
+      <pubDate>Thu, 31 Dec 2026 14:35:16 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-moeworld-tech/">晓空blog</source>
+    </item>
+    <item>
+      <title>清华大佬开源 AI 剪辑神器，超流畅！</title>
+      <link>https://www.ccgxk.com/983.html</link>
+      <guid isPermaLink="true">https://www.ccgxk.com/983.html</guid>
+      <pubDate>Thu, 31 Dec 2026 14:11:43 +0000</pubDate>
+      <source url="https://sameway.org/b/ccgxk-com/">独元殇</source>
     </item>
     <item>
       <title>Mates/朋友们</title>
@@ -530,181 +705,6 @@
       <title>Android 腾讯 TIM 迁移 QQ 指北</title>
       <link>https://kkocdko.site/post/202404071821</link>
       <guid isPermaLink="true">https://kkocdko.site/post/202404071821</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>消费级 Android on Windows 是没有前途的</title>
-      <link>https://kkocdko.site/post/202403062230</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202403062230</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>请停止滥用新 Web 标准特性</title>
-      <link>https://kkocdko.site/post/202402232051</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202402232051</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Rescuing data from offline sites</title>
-      <link>https://kkocdko.site/post/202312192230</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202312192230</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Differences in AMD P-State modes after kernel 6.3</title>
-      <link>https://kkocdko.site/post/202309180817</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202309180817</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Fix Docker &#39;input device is not a TTY&#39; elegantly</title>
-      <link>https://kkocdko.site/post/202307030023</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202307030023</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>在 2023 年评测前端静态资源公共 CDN</title>
-      <link>https://kkocdko.site/post/202306120230</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202306120230</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Recording + streaming on Wayland</title>
-      <link>https://kkocdko.site/post/202306050253</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202306050253</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>kk 对耳机主动降噪功能的体验与评价</title>
-      <link>https://kkocdko.site/post/202304121403</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202304121403</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Node.js native addon without node-gyp</title>
-      <link>https://kkocdko.site/post/202303261531</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202303261531</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Standalone and portable MSVC</title>
-      <link>https://kkocdko.site/post/202303251925</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202303251925</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>腾讯云安装 Fedora</title>
-      <link>https://kkocdko.site/post/202303112316</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202303112316</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>优化 Git 仓库的额外提示</title>
-      <link>https://kkocdko.site/post/202301301136</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202301301136</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Using hwmoncat, a tiny alternative to lm_sensors</title>
-      <link>https://kkocdko.site/post/202301280449</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202301280449</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Build Fedora ISO in 3 Commands</title>
-      <link>https://kkocdko.site/post/202301082206</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202301082206</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>简陋的 Win on Linux 兼容方案</title>
-      <link>https://kkocdko.site/post/202208221154</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202208221154</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Tradition and Modernity in Async Rust</title>
-      <link>https://kkocdko.site/post/202208162027</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202208162027</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Change ZSTD Level in QCOW2</title>
-      <link>https://kkocdko.site/post/202206112353</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202206112353</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>无损转换 PDF 到 Word 是不可能的</title>
-      <link>https://kkocdko.site/post/202205272107</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202205272107</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Dump PDF from HEP Website</title>
-      <link>https://kkocdko.site/post/202203142318</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202203142318</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Fedora for Termux</title>
-      <link>https://kkocdko.site/post/202203042309</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202203042309</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Using VSCode Web Server Variant</title>
-      <link>https://kkocdko.site/post/202201140225</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202201140225</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Tricks for C++ Simple App Development</title>
-      <link>https://kkocdko.site/post/202201130103</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202201130103</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Tweak CPU Power Elegantly on Windows</title>
-      <link>https://kkocdko.site/post/202110041950</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202110041950</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Fix Windows Power Options Ineffective</title>
-      <link>https://kkocdko.site/post/202110021131</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202110021131</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>优雅地使用联想电脑管家</title>
-      <link>https://kkocdko.site/post/202108131642</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202108131642</guid>
       <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
       <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
     </item>
