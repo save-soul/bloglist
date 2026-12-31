@@ -10,6 +10,7 @@
 - **P1 文章与本地收录**：RSS 抓取器（条件请求、分级频率、失败退避）→ 「最新」页与博客详情页文章列表；`add` 命令写入 `source = local`。
 - **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页、标签总览与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
 - **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 时间线导出全部分片并静态分页（每页 60 篇）；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
+- **自动化运营**：GitHub Actions 定时 `sync` / `crawl` / `review pull` 并自动提交数据（SQLite 通过 Actions 缓存持久化，有实质变化才提交）；Actions 页面手动 Run workflow 在线审核投稿（按 Issue 编号通过 / 拒绝并回复关闭）。
 
 ## 目录结构
 
@@ -23,6 +24,9 @@ internal/crawler/       并发抓取：条件请求、分级频率、失败退�
 internal/submission/    投稿 Issue 正文解析、GitHub API 拉取/评论/关闭
 internal/export/        导出 site/src/data/*.json、site/public/feed.opml 与 feed.xml
 .github/ISSUE_TEMPLATE/ GitHub Issue 表单模板（submit-blog.yml 投稿）
+.github/workflows/update.yml  GitHub Actions 定时任务：sync / crawl / review pull 并自动提交数据
+.github/workflows/review.yml  GitHub Actions 手动审核：按 Issue 编号 approve / reject 并回复关闭
+scripts/data-changed.mjs 判断导出数据是否有实质变化（忽略时间戳，供 Actions 决定是否提交）
 data/blogs.db           SQLite 单一事实源（gitignored，注意备份）
 data/snapshots/         上游原始文件快照，仅内容变化时写入（gitignored）
 site/                   Astro 静态站
@@ -40,7 +44,7 @@ site/                   Astro 静态站
 
 ## 快速开始
 
-前置：Go 1.24+、Node 22+。
+前置：Go 1.26+、Node 22+。
 
 ```sh
 # 1. 同步上游名单、合并进 SQLite、导出站点数据
@@ -69,8 +73,10 @@ npx astro preview        # http://localhost:4321
 | `go run ./cmd/bloglist review list -status pending` | 查看投稿队列（`-status` 可选 `pending` / `approved` / `rejected` / `all`） |
 | `go run ./cmd/bloglist review approve 3` | 通过投稿：新域名新建 `source = local` 博客并自动导出；域名已存在则只关联 |
 | `go run ./cmd/bloglist review approve 3 -reply -repo owner/name` | 通过后在该投稿的 GitHub Issue 下回复收录说明并关闭（Token 默认读 `GITHUB_TOKEN`） |
+| `go run ./cmd/bloglist review approve -issue 12 -reply -repo owner/name` | 按 GitHub Issue 编号通过投稿（需先 `review pull` 导入；与本地投稿编号二选一） |
 | `go run ./cmd/bloglist review reject 3 -note "原因"` | 拒绝投稿，必须填写拒绝原因 |
 | `go run ./cmd/bloglist review reject 3 -note "原因" -reply -repo owner/name` | 拒绝后在 Issue 下回复原因并关闭 |
+| `go run ./cmd/bloglist review reject -issue 12 -note "原因" -reply -repo owner/name` | 按 GitHub Issue 编号拒绝投稿并回复关闭 |
 | `go run ./cmd/bloglist review pull -repo owner/name` | 拉取仓库 open issues 中的投稿并写入队列；Token 默认读环境变量 `GITHUB_TOKEN`，也可用 `-token` |
 | `go run ./cmd/bloglist override list` | 列出本地覆盖记录 |
 | `go run ./cmd/bloglist override set -url-key example.com -name "名称" -tags "a;b" -feed "https://.../feed" -hidden true -featured true` | 设置名称 / 标签 / RSS / 隐藏 / 首页精选的本地覆盖（可只传其中若干项），自动导出 |
@@ -96,7 +102,9 @@ npx astro preview        # http://localhost:4321
    - 通过时若域名不存在 → 新建 `source = local` 的博客并自动导出；
    - 域名已存在（上游或本地已有）→ 只把投稿关联到已有条目，不覆盖字段；如需修正名称/标签/RSS，再用 `override set`。
    - 加 `-reply -repo owner/name`（配合 `GITHUB_TOKEN`）会在关联 Issue 下评论审核结果并关闭：通过写收录说明与站内博客页链接，拒绝写拒绝原因；没有关联 Issue 的投稿只提示跳过。评论失败时不会关闭 Issue，命令返回错误方便重试。
+   - 也可以用 `-issue <GitHub Issue 编号>` 代替本地投稿编号（如 `review approve -issue 12 -reply -repo owner/name`），无需先 `review list` 查编号；两者只能传一个。
 4. `.github/ISSUE_TEMPLATE/submit-blog.yml` 提供了 GitHub 原生的投稿表单，与站点表单字段一致，`review pull` 两种都能解析。
+5. 在线审核（GitHub Actions）：仓库已配置 `Review submission` workflow，在 Actions 页面点 Run workflow 填 Issue 编号、`approve / reject` 与拒绝原因即可，无需本机环境（详见下方「定时运行（GitHub Actions）」）。
 
 ### 本地覆盖（blog_overrides）
 
@@ -105,13 +113,32 @@ npx astro preview        # http://localhost:4321
 - `featured = 1` 的条目会在首页顶部的「编辑精选」区块展示（`blogs.json` 中带 `featured: true`）；没有任何精选时该区块不输出。
 - `override set` 会先校验所有字段再一次性写入（任一字段非法则整体不生效），写入后自动导出站点数据。
 
-### 每日运行（crontab 示例）
+### 定时运行（GitHub Actions）
+
+仓库内已配置两个 workflow，由 GitHub Actions 代替本机定时任务：
+
+- `.github/workflows/update.yml`（定时 + 手动）
+  - 每 3 小时第 7 分（UTC）执行 `crawl`；每天北京时间 04:20 执行 `sync`；每天北京时间 09:00 执行 `review pull`。
+  - 也可以在 Actions 页面手动 Run workflow，选择 `all / crawl / sync / pull`。
+  - 抓取节奏定为每 3 小时（约 8 次/天）：`crawl` 每次都会刷新 `generatedAt` / `lastOkAt`，而新文章几乎每小时都有，若每小时提交一次数据，很快就会用满 Cloudflare Pages 免费版每月 500 次的构建额度。需要更快更新可以把 cron 改回 `7 * * * *`。
+- `.github/workflows/review.yml`（手动审核）
+  - 在 Actions 页面 Run workflow，填 `issue`（Issue 编号）、`action`（`approve` / `reject`）与 `note`（拒绝原因，`reject` 时必填）；workflow 自动执行：`review pull` 导入 → 按 Issue 编号审核 → 在 Issue 下回复并关闭 → 导出并推送数据。
+  - 使用 Actions 内置 `github.token`（workflow 已声明 `contents: write` 与 `issues: write`），不需要另配 PAT。
+- **数据库持久化**：`data/blogs.db` 不入库，两个 workflow 用 `actions/cache/restore` + `actions/cache/save` 以 `blogs-db-` 前缀缓存并在每次运行后保存（两者共用 `concurrency: data-main`，串行执行避免互相覆盖）。首次运行没有缓存时，由 `sync` + 全量 `crawl` 自动重建，无需手工种子。
+  - 缓存 7 天未被访问会被 GitHub 清理；定时任务每天都在跑，一般不会丢。若担心，可定期另存数据库备份（**不要提交到公开仓库**，数据库内含投稿人联系方式）。
+- **只在有实质变化时提交**：`scripts/data-changed.mjs` 会忽略 `generatedAt`、`lastOkAt`、`lastBuildDate` 等每次导出都会刷新、但页面内容不变的字段，只有博客 / 文章 / 标签等实质变化才 `commit` 并 `push`（推送后 Pages 自动重建）；没有实质变化时不会产生空提交，也不会触发无谓的站点构建。
+  - 副作用：博客详情页的「最近成功」时间只在同次导出有其它实质变化时才会刷新。
+- 仓库里建议手动创建一个 `submission` 标签（`https://github.com/save-soul/bloglist/labels/new`），Issue 表单会自动带上；不创建也不影响识别，标题以 `[收录]` 开头的 Issue 同样会被 `review pull` 导入。
+
+### 本机 / VPS 定时（crontab 示例，可选）
+
+如果不用 GitHub Actions，也可以在本机或 VPS 上定时执行：
 
 ```cron
 # 每天 04:20 同步上游名单并重建站点
 20 4 * * * cd /path/to/bloglist && go run ./cmd/bloglist sync && (cd site && npm run build)
-# 每 20 分钟抓一批到期博客
-*/20 * * * * cd /path/to/bloglist && go run ./cmd/bloglist crawl
+# 每小时抓取到期博客
+7 * * * * cd /path/to/bloglist && go run ./cmd/bloglist crawl
 # 可选：每天 09:00 把新的投稿 Issue 导入待审核队列（审核仍需人工执行 review approve / reject）
 0 9 * * * cd /path/to/bloglist && GITHUB_TOKEN=xxx go run ./cmd/bloglist review pull -repo owner/name
 ```
@@ -122,7 +149,7 @@ npx astro preview        # http://localhost:4321
 
 0. 投稿配置在 `site/src/consts.ts`：当前已配置 `SITE_REPO = 'save-soul/bloglist'`（启用投稿页的 GitHub 按钮）与 `CONTACT_EMAIL = 'withzeal@outlook.com'`（启用邮件投稿）。
 1. 把仓库推到 GitHub（仓库同时承载 `.github/ISSUE_TEMPLATE/submit-blog.yml` 投稿表单），在 Pages 新建项目：Root directory 填 `site`，Build command 填 `npm run build`，Output directory 填 `dist`，环境变量 `NODE_VERSION=22`。
-2. Pages 的构建只运行 Astro，**不跑 Go 同步与抓取**；`site/src/data/*.json`、`site/public/feed.opml` 与 `site/public/feed.xml` 随仓库提交即可（`sitemap.xml` 在 Astro 构建时生成）。每天在本地或自己的服务器执行 `sync` / `crawl`，提交并推送后 Pages 自动重新构建。
+2. Pages 的构建只运行 Astro，**不跑 Go 同步与抓取**；`site/src/data/*.json`、`site/public/feed.opml` 与 `site/public/feed.xml` 随仓库提交即可（`sitemap.xml` 在 Astro 构建时生成）。数据更新由 GitHub Actions（见「定时运行（GitHub Actions）」）自动执行并提交推送，推送后 Pages 自动重新构建；也可以手动在本地执行 `sync` / `crawl` 后提交。
 3. 想全自动：在 VPS 的 crontab 里执行 `sync` / `crawl` + `npm run build`，再用 `npx wrangler pages deploy dist` 推送。
 
 ### 自己的 VPS
@@ -177,7 +204,7 @@ cd site && npm run build
 
 ## 后续计划（P4）
 
-- 首次部署与自动发布流程（域名 `sameway.org`、Pages 项目与 DNS 接入）；投稿的 GitHub Issue 与邮件入口已配置（`SITE_REPO` / `CONTACT_EMAIL`）。
+- 线上部署与自定义域名接入：域名 `sameway.org` 已解析但站点尚未正常返回（Pages 需部署成功并绑定域名）；投稿的 GitHub Issue 与邮件入口已配置（`SITE_REPO` / `CONTACT_EMAIL`），GitHub Actions 定时更新与在线审核已配置。
 - 审核结果通知（邮件 / Webhook），以及 `review pull` 的增量拉取与标签同步。
 - 增长向功能：博客认领、自选标签、精选专题页、按标签的独立 RSS。
 

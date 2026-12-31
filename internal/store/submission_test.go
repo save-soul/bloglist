@@ -136,3 +136,37 @@ func TestSubmissionWorkflow(t *testing.T) {
 		t.Errorf("非法 RSS 地址应报错")
 	}
 }
+
+func TestGetSubmissionByIssue(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "issue.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer s.Close()
+	now := "2026-12-31T12:00:00Z"
+
+	id, created, err := s.CreateSubmission(model.Submission{Name: "Issue 投稿", URL: "https://issue.example", IssueNumber: 42}, now)
+	if err != nil || !created {
+		t.Fatalf("CreateSubmission: id=%d created=%v err=%v", id, created, err)
+	}
+	sub, err := s.GetSubmissionByIssue(42)
+	if err != nil {
+		t.Fatalf("GetSubmissionByIssue: %v", err)
+	}
+	if sub.ID != id || sub.Name != "Issue 投稿" || sub.IssueNumber != 42 || sub.Status != model.SubmissionPending {
+		t.Errorf("按 Issue 查到的投稿不符: %+v", sub)
+	}
+	if _, err := s.GetSubmissionByIssue(999); err == nil || !strings.Contains(err.Error(), "Issue #999") {
+		t.Errorf("不存在的 Issue 应报错并带编号，实际 %v", err)
+	}
+	if _, err := s.GetSubmissionByIssue(0); err == nil {
+		t.Errorf("非法 Issue 编号应报错")
+	}
+	// 审核后仍可按 Issue 编号定位（用于 reply / 重复审核提示）。
+	if _, _, err := s.ApproveSubmission(sub.ID, now); err != nil {
+		t.Fatalf("ApproveSubmission: %v", err)
+	}
+	if after, err := s.GetSubmissionByIssue(42); err != nil || after.ID != id || after.Status != model.SubmissionApproved {
+		t.Errorf("审核后按 Issue 查询不符: sub=%+v err=%v", after, err)
+	}
+}

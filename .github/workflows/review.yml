@@ -1,0 +1,121 @@
+name: Review submission
+
+# 在 Actions 页面手动触发：对某条投稿 Issue 执行通过 / 拒绝，
+# 自动导入投稿 → 更新数据库并导出数据 → 在 Issue 下回复并关闭 → 提交推送数据。
+# 数据库与 update.yml 共用同一份 Actions 缓存（concurrency 同为 data-main，串行执行）。
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 投稿 Issue 编号（例如 12）
+        required: true
+        type: string
+      action:
+        description: 审核结果
+        required: true
+        type: choice
+        default: approve
+        options:
+          - approve
+          - reject
+      note:
+        description: 拒绝原因（action=reject 时必填）
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-main
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ inputs.issue }}
+      ACTION: ${{ inputs.action }}
+      NOTE: ${{ inputs.note }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Restore database cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/blogs.db
+          key: blogs-db-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            blogs-db-
+
+      - name: Build tool and pull issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          go build -o "$RUNNER_TEMP/bloglist" ./cmd/bloglist
+          "$RUNNER_TEMP/bloglist" review pull -repo "$REPO"
+
+      - name: Apply review result
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$ISSUE" =~ ^[0-9]+$ ]]; then
+            echo "::error::issue 必须是 Issue 数字编号，当前为：$ISSUE"
+            exit 1
+          fi
+          case "$ACTION" in
+            approve)
+              "$RUNNER_TEMP/bloglist" review approve -issue "$ISSUE" -reply -repo "$REPO"
+              ;;
+            reject)
+              if [ -z "$(printf '%s' "$NOTE" | tr -d '[:space:]')" ]; then
+                echo "::error::action=reject 时必须填写 note（拒绝原因）"
+                exit 1
+              fi
+              "$RUNNER_TEMP/bloglist" review reject -issue "$ISSUE" -note "$NOTE" -reply -repo "$REPO"
+              ;;
+            *)
+              echo "::error::未知 action：$ACTION（可用：approve / reject）"
+              exit 1
+              ;;
+          esac
+
+      - name: Detect data changes
+        id: changed
+        run: |
+          node scripts/data-changed.mjs | tee "$RUNNER_TEMP/changed.txt"
+          head -1 "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push data
+        if: steps.changed.outputs.changed == 'true'
+        env:
+          ACTION: ${{ inputs.action }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site/src/data site/public/feed.xml site/public/feed.opml
+          if git diff --cached --quiet; then
+            echo "暂存区没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore(data): 审核投稿 Issue #${ISSUE}（${ACTION}）"
+          git push
+
+      - name: Save database cache
+        if: always() && hashFiles('data/blogs.db') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/blogs.db
+          key: blogs-db-${{ github.run_id }}-${{ github.run_attempt }}

@@ -147,9 +147,13 @@ func splitAction(args []string, def string, known ...string) (action string, res
 	return "", args
 }
 
+// parseSubmissionID 解析位置参数里的投稿编号；不传返回 0（此时需配合 -issue 使用）。
 func parseSubmissionID(args []string) (int64, error) {
-	if len(args) != 1 {
-		return 0, fmt.Errorf("请提供投稿编号（例如：review approve 3）")
+	if len(args) == 0 {
+		return 0, nil
+	}
+	if len(args) > 1 {
+		return 0, fmt.Errorf("请只提供一个投稿编号（例如：review approve 3）")
 	}
 	s := strings.TrimPrefix(strings.TrimSpace(args[0]), "#")
 	id, err := strconv.ParseInt(s, 10, 64)
@@ -157,6 +161,19 @@ func parseSubmissionID(args []string) (int64, error) {
 		return 0, fmt.Errorf("无效的投稿编号: %q", args[0])
 	}
 	return id, nil
+}
+
+// resolveSubmission 兼容按本地投稿编号或 GitHub Issue 编号定位投稿（二者只传一个）。
+func resolveSubmission(s *store.Store, id, issue int64) (int64, error) {
+	if issue <= 0 {
+		return id, nil
+	}
+	sub, err := s.GetSubmissionByIssue(issue)
+	if err != nil {
+		return 0, err
+	}
+	fmt.Printf("Issue #%d 对应投稿 #%d\n", issue, sub.ID)
+	return sub.ID, nil
 }
 
 func fmtTime(iso string) string {
@@ -335,6 +352,7 @@ func dispatchReview(args []string) error {
 	label := fs.String("label", "submission", "pull：投稿标签")
 	limit := fs.Int("limit", 100, "pull：最多处理的投稿 Issue 数")
 	apiBase := fs.String("api", "https://api.github.com", "GitHub API 地址（调试用）")
+	issue := fs.Int64("issue", 0, "approve / reject：按 GitHub Issue 编号定位投稿（需先 review pull 导入）")
 	reply := fs.Bool("reply", false, "approve / reject：在关联的 Issue 下回复结果并关闭（需要 -repo 与 Token）")
 	if err := fs.Parse(rest); err != nil {
 		return err
@@ -352,13 +370,25 @@ func dispatchReview(args []string) error {
 		if err != nil {
 			return err
 		}
-		return runReviewApprove(*db, *site, id, *reply, replyOpts)
+		if id > 0 && *issue > 0 {
+			return fmt.Errorf("投稿编号与 -issue 只能二选一")
+		}
+		if id == 0 && *issue <= 0 {
+			return fmt.Errorf("请提供投稿编号（例如：review approve 3）或 -issue <GitHub Issue 编号>")
+		}
+		return runReviewApprove(*db, *site, id, *issue, *reply, replyOpts)
 	case "reject":
 		id, err := parseSubmissionID(fs.Args())
 		if err != nil {
 			return err
 		}
-		return runReviewReject(*db, id, *note, *reply, replyOpts)
+		if id > 0 && *issue > 0 {
+			return fmt.Errorf("投稿编号与 -issue 只能二选一")
+		}
+		if id == 0 && *issue <= 0 {
+			return fmt.Errorf("请提供投稿编号（例如：review reject 3 -note \"原因\"）或 -issue <GitHub Issue 编号>")
+		}
+		return runReviewReject(*db, id, *issue, *note, *reply, replyOpts)
 	case "pull":
 		return runReviewPull(*db, *repo, tok, *label, *apiBase, *limit)
 	}
@@ -442,12 +472,16 @@ func runReviewList(dbPath, status string) error {
 	return nil
 }
 
-func runReviewApprove(dbPath, siteDir string, id int64, reply bool, ro submission.ReplyOptions) error {
+func runReviewApprove(dbPath, siteDir string, id, issue int64, reply bool, ro submission.ReplyOptions) error {
 	s, err := store.Open(dbPath)
 	if err != nil {
 		return err
 	}
 	defer s.Close()
+	id, err = resolveSubmission(s, id, issue)
+	if err != nil {
+		return err
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	blogID, created, err := s.ApproveSubmission(id, now)
 	if err != nil {
@@ -474,12 +508,16 @@ func runReviewApprove(dbPath, siteDir string, id int64, reply bool, ro submissio
 	return nil
 }
 
-func runReviewReject(dbPath string, id int64, note string, reply bool, ro submission.ReplyOptions) error {
+func runReviewReject(dbPath string, id, issue int64, note string, reply bool, ro submission.ReplyOptions) error {
 	s, err := store.Open(dbPath)
 	if err != nil {
 		return err
 	}
 	defer s.Close()
+	id, err = resolveSubmission(s, id, issue)
+	if err != nil {
+		return err
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	if err := s.RejectSubmission(id, note, now); err != nil {
 		return err

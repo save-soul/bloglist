@@ -114,10 +114,18 @@ type rowQuerier interface {
 	QueryRow(query string, args ...any) *sql.Row
 }
 
-func loadSubmission(q rowQuerier, id int64) (model.Submission, error) {
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanSubmission(row rowScanner) (model.Submission, error) {
 	var sub model.Submission
-	err := q.QueryRow(`SELECT `+submissionColumns+` FROM submissions WHERE id=?`, id).
-		Scan(&sub.ID, &sub.Name, &sub.URL, &sub.URLKey, &sub.FeedURL, &sub.Tags, &sub.Contact, &sub.Note, &sub.Status, &sub.IssueNumber, &sub.ReviewNote, &sub.BlogID, &sub.CreatedAt, &sub.ReviewedAt)
+	err := row.Scan(&sub.ID, &sub.Name, &sub.URL, &sub.URLKey, &sub.FeedURL, &sub.Tags, &sub.Contact, &sub.Note, &sub.Status, &sub.IssueNumber, &sub.ReviewNote, &sub.BlogID, &sub.CreatedAt, &sub.ReviewedAt)
+	return sub, err
+}
+
+func loadSubmission(q rowQuerier, id int64) (model.Submission, error) {
+	sub, err := scanSubmission(q.QueryRow(`SELECT `+submissionColumns+` FROM submissions WHERE id=?`, id))
 	if err == sql.ErrNoRows {
 		return sub, fmt.Errorf("投稿 #%d 不存在", id)
 	}
@@ -127,6 +135,18 @@ func loadSubmission(q rowQuerier, id int64) (model.Submission, error) {
 // GetSubmission 按 id 读取一条投稿（审核后用于获取关联的 Issue 编号）。
 func (s *Store) GetSubmission(id int64) (model.Submission, error) {
 	return loadSubmission(s.db, id)
+}
+
+// GetSubmissionByIssue 按 GitHub Issue 编号定位投稿（供 review approve / reject -issue 使用）。
+func (s *Store) GetSubmissionByIssue(issue int64) (model.Submission, error) {
+	if issue <= 0 {
+		return model.Submission{}, fmt.Errorf("无效的 Issue 编号: %d", issue)
+	}
+	sub, err := scanSubmission(s.db.QueryRow(`SELECT `+submissionColumns+` FROM submissions WHERE issue_number=? ORDER BY id LIMIT 1`, issue))
+	if err == sql.ErrNoRows {
+		return sub, fmt.Errorf("没有找到与 Issue #%d 关联的投稿（请先运行 review pull 导入，或确认该 Issue 是投稿）", issue)
+	}
+	return sub, err
 }
 
 // ApproveSubmission 通过一条待审核投稿：域名不存在时新建 source=local 的博客，已存在则只关联。
