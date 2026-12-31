@@ -2,11 +2,26 @@
 import Base from '../../layouts/Base.astro';
 import { tagGroups } from '../../lib/tags';
 import { PAGE_SIZE } from '../../consts';
+import { graph, webPageNode, breadcrumbNode } from '../../lib/seo';
 
 const initialShown = Math.min(tagGroups.length, PAGE_SIZE);
+const description = `按主题浏览中文独立博客：共 ${tagGroups.length} 个标签，涵盖编程、生活、设计等方向。`;
+const tagsLd = graph([
+  webPageNode({
+    path: '/tags/',
+    type: 'CollectionPage',
+    name: '标签',
+    description,
+    breadcrumb: true,
+  }),
+  breadcrumbNode('/tags/', [
+    { name: '首页', path: '/' },
+    { name: '标签', path: '/tags/' },
+  ]),
+]);
 ---
 
-<Base title="标签" description="按标签浏览中文独立博客：共 {tagGroups.length} 个标签。">
+<Base title="标签" description={description} jsonLd={tagsLd}>
   <div class="wrap page">
     <header class="page-head">
       <p class="eyebrow">标签</p>

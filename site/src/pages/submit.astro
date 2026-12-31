@@ -1,17 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE_REPO, CONTACT_EMAIL } from '../consts';
+import { graph, webPageNode, breadcrumbNode } from '../lib/seo';
 
 const repo = SITE_REPO.trim();
 const email = CONTACT_EMAIL.trim();
 const hasRepo = repo !== '';
 const hasEmail = email !== '';
+const description =
+  '推荐一个中文独立博客：填写名称、地址与 RSS，审核通过后收录到目录、最新文章与 OPML。也支持通过 GitHub Issue 或邮件投稿。';
+const submitLd = graph([
+  webPageNode({
+    path: '/submit/',
+    name: '投稿收录',
+    description,
+    breadcrumb: true,
+  }),
+  breadcrumbNode('/submit/', [
+    { name: '首页', path: '/' },
+    { name: '投稿收录', path: '/submit/' },
+  ]),
+]);
 ---
 
-<Base
-  title="投稿收录"
-  description="推荐一个中文独立博客：填写名称、地址与 RSS，审核通过后收录到目录、最新文章与 OPML。"
->
+<Base title="投稿收录" description={description} jsonLd={submitLd}>
   <div class="wrap submit">
     <p class="crumb"><a href="/">← 返回博客目录</a></p>
 

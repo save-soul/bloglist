@@ -12,14 +12,25 @@ import {
 } from '../lib/data';
 import { tagGroups } from '../lib/tags';
 import { totalPosts } from '../lib/posts';
+import { SITE_FULL_NAME, graph, organizationNode, webPageNode, websiteNode } from '../lib/seo';
 
 const ordered = [...activeBlogs, ...deadBlogs, ...otherBlogs];
 const topTags = tagGroups.slice(0, 18);
 const initialShown = Math.min(activeBlogs.length, PAGE_SIZE);
 const featured = blogs.filter((b) => b.featured);
+const homeLd = graph([
+  websiteNode(),
+  organizationNode(),
+  webPageNode({
+    path: '/',
+    type: 'CollectionPage',
+    name: `${SITE_FULL_NAME} · 中文独立博客目录`,
+    description: SITE_DESCRIPTION,
+  }),
+]);
 ---
 
-<Base description={SITE_DESCRIPTION}>
+<Base description={SITE_DESCRIPTION} jsonLd={homeLd}>
   <div class="wrap">
     <section class="hero">
       <p class="eyebrow">中文独立博客 · 目录</p>
@@ -156,7 +167,18 @@ const featured = blogs.filter((b) => b.featured);
     visible += PAGE;
     apply(false);
   });
-  input.addEventListener('input', () => apply());
+  input.addEventListener('input', () => {
+    apply();
+    // 搜索词同步到地址栏（?q=），便于分享与从站外搜索直达。
+    const url = new URL(location.href);
+    const q = input.value.trim();
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  });
+  // 支持通过 /?q=关键词 进入时直接带出搜索结果（WebSite SearchAction 目标）。
+  const initialQuery = new URLSearchParams(location.search).get('q');
+  if (initialQuery) input.value = initialQuery;
   apply();
 </script>
 

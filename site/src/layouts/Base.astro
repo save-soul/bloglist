@@ -1,16 +1,41 @@
 ---
 import { SITE_TITLE, SITE_NAME_EN, SITE_URL, SITE_DESCRIPTION, UPSTREAM_REPO } from '../consts';
 import { generatedAt, formatDateTime, blogs, activeBlogs } from '../lib/data';
+import {
+  DEFAULT_OG_IMAGE,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_ALT,
+  absoluteUrl,
+  serializeJsonLd,
+} from '../lib/seo';
 
 interface Props {
   title?: string;
   description?: string;
   prev?: string;
   next?: string;
+  image?: string;
+  ogType?: string;
+  noindex?: boolean;
+  canonical?: boolean;
+  jsonLd?: unknown;
 }
-const { title, description = SITE_DESCRIPTION, prev, next } = Astro.props;
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  prev,
+  next,
+  image = DEFAULT_OG_IMAGE,
+  ogType = 'website',
+  noindex = false,
+  canonical = true,
+  jsonLd,
+} = Astro.props;
 const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} ${SITE_NAME_EN} · 中文独立博客目录`;
-const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = absoluteUrl(image);
+const robots = noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large';
 ---
 
 <!doctype html>
@@ -20,17 +45,32 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    {canonical && <link rel="canonical" href={canonicalUrl} />}
     {prev && <link rel="prev" href={new URL(prev, SITE_URL).href} />}
     {next && <link rel="next" href={new URL(next, SITE_URL).href} />}
-    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131311" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={`${SITE_TITLE} ${SITE_NAME_EN}`} />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {canonical && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+    <meta property="og:image:alt" content={OG_IMAGE_ALT} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} ${SITE_NAME_EN}`} href="/feed.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <meta name="color-scheme" content="light dark" />
+    {jsonLd ? <script type="application/ld+json" is:inline set:html={serializeJsonLd(jsonLd)}></script> : null}
   </head>
   <body>
     <header class="site-head">

@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { UPSTREAM_REPO } from '../../consts';
+import { SITE_TITLE, UPSTREAM_REPO } from '../../consts';
 import { blogs, STATUS_LABEL, formatDate, formatDateTime, type Blog } from '../../lib/data';
 import { tagHref } from '../../lib/tags';
 import { postsByBlog, postDate } from '../../lib/posts';
+import { graph, webPageNode, breadcrumbNode, absoluteUrl } from '../../lib/seo';
 
 export function getStaticPaths() {
   return blogs.map((b) => ({ params: { slug: b.slug }, props: { b } }));
@@ -21,12 +22,34 @@ const crawlText = b.crawlError
   : b.lastOkAt
     ? `最近成功 ${formatDateTime(b.lastOkAt)}`
     : '尚未抓取';
+const path = `/b/${b.slug}/`;
+const description =
+  b.tags.length > 0
+    ? `${b.name}（${b.host}）是收录在${SITE_TITLE}的中文独立博客，标签：${b.tags.slice(0, 3).join('、')}。查看博客地址、RSS 订阅与最近文章。`
+    : `${b.name}（${b.host}）是收录在${SITE_TITLE}的中文独立博客。查看博客地址、RSS 订阅与最近文章。`;
+const blogLd = graph([
+  webPageNode({
+    path,
+    name: `${b.name} · ${SITE_TITLE}`,
+    description,
+    breadcrumb: true,
+    mainEntity: {
+      '@type': 'Blog',
+      '@id': `${absoluteUrl(path)}#blog`,
+      name: b.name,
+      url: b.url,
+      description,
+      ...(b.tags.length > 0 ? { keywords: b.tags.join(',') } : {}),
+    },
+  }),
+  breadcrumbNode(path, [
+    { name: '首页', path: '/' },
+    { name: b.name, path },
+  ]),
+]);
 ---
 
-<Base
-  title={b.name}
-  description={`${b.name}（${b.host}）的博客地址、RSS 订阅与标签信息。`}
->
+<Base title={b.name} description={description} jsonLd={blogLd}>
   <div class="wrap blog">
     <p class="crumb"><a href="/">← 返回全部博客</a></p>
 

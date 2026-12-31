@@ -4,9 +4,25 @@ import { UPSTREAM_REPO, SITE_TITLE } from '../consts';
 import { blogs, activeBlogs, deadBlogs, generatedAt, formatDateTime } from '../lib/data';
 import { totalPosts, crawledBlogs } from '../lib/posts';
 import { tagGroups } from '../lib/tags';
+import { graph, webPageNode, breadcrumbNode } from '../lib/seo';
+
+const description = `关于${SITE_TITLE}：数据来源、状态说明与更新方式。`;
+const aboutLd = graph([
+  webPageNode({
+    path: '/about/',
+    type: 'AboutPage',
+    name: '关于本站',
+    description,
+    breadcrumb: true,
+  }),
+  breadcrumbNode('/about/', [
+    { name: '首页', path: '/' },
+    { name: '关于', path: '/about/' },
+  ]),
+]);
 ---
 
-<Base title="关于" description={`关于${SITE_TITLE}：数据来源、状态说明与更新方式。`}>
+<Base title="关于" description={description} jsonLd={aboutLd}>
   <div class="wrap about">
     <header class="head">
       <p class="eyebrow">关于</p>

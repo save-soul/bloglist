@@ -4,6 +4,7 @@ import BlogList from '../../components/BlogList.astro';
 import { PAGE_SIZE } from '../../consts';
 import { tagGroups, type TagGroup } from '../../lib/tags';
 import { allPosts, type LatestPost } from '../../lib/posts';
+import { graph, webPageNode, breadcrumbNode, itemListNode, absoluteUrl } from '../../lib/seo';
 
 export function getStaticPaths() {
   return tagGroups.map((g) => ({ params: { slug: g.slug }, props: { group: g } }));
@@ -25,12 +26,36 @@ for (const p of allPosts) {
   fresh.push(p);
   if (fresh.length >= 10) break;
 }
+const path = `/tags/${group.slug}/`;
+const samples = group.blogs.slice(0, 4).map((b) => b.name);
+const description = `标签「${group.tag}」下收录了 ${group.blogs.length} 个中文独立博客${samples.length > 0 ? `，包括 ${samples.join('、')} 等` : ''}。`;
+const listed = group.blogs.slice(0, PAGE_SIZE);
+const tagLd = graph([
+  webPageNode({
+    path,
+    type: 'CollectionPage',
+    name: `标签：${group.tag}`,
+    description,
+    breadcrumb: true,
+    mainEntity: { '@id': `${absoluteUrl(path)}#itemlist` },
+  }),
+  breadcrumbNode(path, [
+    { name: '首页', path: '/' },
+    { name: '标签', path: '/tags/' },
+    { name: group.tag, path },
+  ]),
+  itemListNode({
+    path,
+    name:
+      listed.length < group.blogs.length
+        ? `标签「${group.tag}」下的中文独立博客（前 ${listed.length} 个）`
+        : `标签「${group.tag}」下的中文独立博客`,
+    items: listed.map((b) => ({ name: b.name, url: absoluteUrl(`/b/${b.slug}/`) })),
+  }),
+]);
 ---
 
-<Base
-  title={`标签：${group.tag}`}
-  description={`标签「${group.tag}」下的 ${group.blogs.length} 个中文独立博客。`}
->
+<Base title={`标签：${group.tag}`} description={description} jsonLd={tagLd}>
   <div class="wrap page">
     <p class="crumb"><a href="/tags/">← 全部标签</a></p>
     <header class="page-head">

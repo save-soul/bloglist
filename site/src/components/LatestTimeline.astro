@@ -4,6 +4,7 @@ import { formatDateTime, generatedAt } from '../lib/data';
 import { latestPageHref, pagerItems } from '../lib/pagination';
 import type { LatestPost } from '../lib/posts';
 import { PAGE_SIZE } from '../consts';
+import { graph, webPageNode, breadcrumbNode, itemListNode, absoluteUrl } from '../lib/seo';
 
 interface Props {
   posts: LatestPost[];
@@ -25,13 +26,47 @@ const endNo = startNo + posts.length - 1;
 const prevHref = page > 1 ? latestPageHref(page - 1) : undefined;
 const nextHref = page < totalPages ? latestPageHref(page + 1) : undefined;
 const pages = pagerItems(page, totalPages);
+const path = latestPageHref(page);
+const latestLd = graph([
+  webPageNode({
+    path,
+    type: 'CollectionPage',
+    name: title,
+    description,
+    breadcrumb: true,
+    mainEntity: { '@id': `${absoluteUrl(path)}#itemlist` },
+  }),
+  breadcrumbNode(
+    path,
+    page > 1
+      ? [
+          { name: '首页', path: '/' },
+          { name: '最新文章', path: '/latest/' },
+          { name: `第 ${page} 页`, path },
+        ]
+      : [
+          { name: '首页', path: '/' },
+          { name: '最新文章', path: '/latest/' },
+        ]
+  ),
+  ...(posts.length > 0
+    ? [
+        itemListNode({
+          path,
+          name: page > 1 ? `最新文章 · 第 ${page} 页` : '最新文章',
+          items: posts.map((p) => ({ name: p.title, url: p.url })),
+          startPosition: startNo,
+        }),
+      ]
+    : []),
+]);
 ---
 
-<Base title={title} description={description} prev={prevHref} next={nextHref}>
+<Base title={title} description={description} prev={prevHref} next={nextHref} jsonLd={latestLd}>
   <div class="wrap latest">
     <header class="page-head">
       <p class="eyebrow">最新文章</p>
-      <h1>最近写了什么</h1>
+      <h1>{page > 1 ? `最近写了什么 · 第 ${page} 页` : '最近写了什么'}</h1>
       <p class="lede">
         来自各博客 RSS 的文章时间线，按发布时间排序。已抓取 {totalPosts} 篇文章，覆盖 {crawledBlogs}
         个博客；数据更新于 {formatDateTime(generatedAt)}。也可以用 <a href="/feed.xml">RSS</a> 订阅本站。

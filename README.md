@@ -11,6 +11,7 @@
 - **P2 投稿与运营**：`/submit/` 投稿页 + GitHub Issue 表单；`submit` / `review`（列表、通过、拒绝、从 Issue 拉取）审核流；`override` 本地覆盖管理（名称 / 标签 / RSS / 隐藏）；首页、标签总览与标签页渐进加载、显示最近更新，标签页展示该标签下的最新文章。
 - **P3 订阅与闭环**：站点级 RSS `/feed.xml`（最新文章聚合）与 `sitemap.xml`；首页「编辑精选」（`override -featured`）；`/latest/` 时间线导出全部分片并静态分页（每页 60 篇）；`review approve / reject -reply` 在投稿 Issue 下回复结果并关闭。
 - **自动化运营**：GitHub Actions 定时 `sync` / `crawl` / `review pull` 并自动提交数据（SQLite 通过 Actions 缓存持久化，有实质变化才提交）；Actions 页面手动 Run workflow 在线审核投稿（按 Issue 编号通过 / 拒绝并回复关闭）。
+- **SEO 与分享**：canonical / Open Graph / Twitter Card 与默认分享图 `/og.png`；JSON-LD（WebSite + SearchAction、BreadcrumbList、ItemList 等）；`/?q=` 搜索直达；自定义 404（`noindex`）；`sitemap.xml` 按页输出 `lastmod`。
 
 ## 目录结构
 
@@ -31,14 +32,18 @@ data/blogs.db           SQLite 单一事实源（gitignored，注意备份）
 data/snapshots/         上游原始文件快照，仅内容变化时写入（gitignored）
 site/                   Astro 静态站
   src/consts.ts         站点名（同路 / SameWay）、域名、标语、描述、投稿仓库/邮箱
+  src/lib/seo.ts        站点级 SEO 常量与 JSON-LD 构造工具
   src/pages/submit.astro 投稿页（表单生成 Issue / 复制内容）
-  src/pages/sitemap.xml.ts 构建时生成 /sitemap.xml（标签与博客页 slug 与路由同源）
+  src/pages/404.astro   自定义 404 页（noindex）
+  src/pages/sitemap.xml.ts 构建时生成 /sitemap.xml（标签与博客页 slug 与路由同源，按页输出 lastmod）
   src/data/blogs.json   生成产物（需提交）
   src/data/posts.json   生成产物（需提交，时间线元信息）
   src/data/posts/       生成产物（需提交，shard-XXXX.json 全量时间线分片）
   src/data/blogPosts.json 生成产物（需提交）
   public/feed.opml      生成产物（需提交）
   public/feed.xml       生成产物（需提交，站点级 RSS）
+  public/og.png         1200×630 默认分享图（Open Graph / Twitter Card）
+  public/icon-192.png、icon-512.png  触屏图标与 Organization logo
   public/robots.txt     含 Sitemap 声明
 ```
 
@@ -187,7 +192,7 @@ cd site && npm run build
 | 页面 | 列表 | 分页方式 |
 | --- | --- | --- |
 | `/` 首页 | 博客目录（活跃 / 疑似失效 / 全部） | 渐进加载 60 条/次；搜索或切换状态标签时重置为前 60 条，计数显示「匹配 N 个 · 已显示 M 个」 |
-| `/latest/` | 最新文章时间线（全部文章，当前 24718 篇 → 412 页） | 静态分页 60 篇/页，URL 为 `/latest/` 与 `/latest/page/N/`，页码与上一页/下一页均为普通链接（无需 JS） |
+| `/latest/` | 最新文章时间线（全部文章，当前 27075 篇 → 452 页） | 静态分页 60 篇/页，URL 为 `/latest/` 与 `/latest/page/N/`，页码与上一页/下一页均为普通链接（无需 JS） |
 | `/tags/` | 全部标签（920 个，按博客数降序） | 渐进加载 60 条/次 |
 | `/tags/[slug]/` | 某标签下的博客列表 | 渐进加载 60 条/次；页面上方的「最近文章」（最多 10 篇）不参与分页 |
 | `/b/[slug]/` 博客详情 | 该博客最近文章 | 固定最多 8 篇（`blogPosts.json` 上限），不分页，底部链接到 `/latest/` |
@@ -200,7 +205,15 @@ cd site && npm run build
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表（活跃且有 RSS 的博客，含本地收录）。
 - `feed.xml`：站点级 RSS 2.0，聚合最新 100 篇文章（标题、原文链接、发布时间、所属博客及站内博客页 `source`）；隐藏博客与无有效链接的条目不会进入。站点所有页面 `<head>` 带 RSS autodiscovery，页脚与 `/latest/` 也有订阅入口。
-- `sitemap.xml`：由 Astro 在构建时按 `blogs`、`tagGroups` 与时间线分片生成（首页、`/latest/` 及全部分页、`/tags/`、`/submit/`、`/about/` + 全部标签页与博客页，共 3035 条），`robots.txt` 指向它。
+- `sitemap.xml`：由 Astro 在构建时按 `blogs`、`tagGroups` 与时间线分片生成（首页、`/latest/` 及全部分页、`/tags/`、`/submit/`、`/about/` + 全部标签页与博客页，共 3075 条），`robots.txt` 指向它。
+
+### SEO 与分享
+
+- `<head>` 统一输出 title / description / canonical / robots（`max-image-preview:large`）、Open Graph（`og:locale`、`og:image` 1200×630 默认分享图 `/og.png`）与 Twitter Card（`summary_large_image`）；404 页 `noindex` 且不输出 canonical。
+- JSON-LD（Schema.org）构建期内联：首页输出 `WebSite`（含 `?q={search_term_string}` 的 SearchAction）+ `Organization` + `CollectionPage`；博客、标签、最新文章、投稿、关于页输出 `WebPage` / `CollectionPage` / `AboutPage` + `BreadcrumbList`；标签页与时间线附加 `ItemList`（标签页取前 60 个，时间线取当前页 60 篇）。
+- 首页搜索支持 `/?q=关键词` 直达，输入时同步到地址栏，可作为 SearchAction 目标。
+- `sitemap.xml` 每条 URL 带 `lastmod`：博客页取最近文章 / 最近成功抓取的日期，时间线分页取该页最后一篇的发布日期；`/submit/` 与 `/about/` 省略 `lastmod`。
+- 图标：`favicon.svg`、`apple-touch-icon`（`icon-192.png`）、Organization logo（`icon-512.png`）。
 
 ## 后续计划（P4）
 
