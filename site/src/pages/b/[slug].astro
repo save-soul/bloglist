@@ -51,8 +51,6 @@ const blogLd = graph([
 
 <Base title={b.name} description={description} jsonLd={blogLd}>
   <div class="wrap blog">
-    <p class="crumb"><a href="/">← 返回全部博客</a></p>
-
     <header class="head">
       <h1>{b.name}</h1>
       <p class="host mono">{b.host}</p>
@@ -161,14 +159,6 @@ const blogLd = graph([
   .blog {
     padding-top: 36px;
     max-width: 780px;
-  }
-  .crumb {
-    margin: 0 0 32px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .crumb a:hover {
-    color: var(--fg);
   }
   .head h1 {
     font-size: clamp(30px, 4.4vw, 40px);

@@ -73,7 +73,6 @@ const latestLd = graph([
 >
   <div class="wrap latest">
     <header class="page-head">
-      <p class="eyebrow">最新文章</p>
       <h1>{page > 1 ? `最近写了什么 · 第 ${page} 页` : '最近写了什么'}</h1>
       <p class="lede">
         来自各博客 RSS 的文章时间线，按发布时间排序。已抓取 {totalPosts} 篇文章，覆盖 {crawledBlogs}
@@ -141,13 +140,6 @@ const latestLd = graph([
 <style>
   .latest {
     padding-top: 44px;
-  }
-  .eyebrow {
-    margin: 0 0 12px;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
   .page-head h1 {
     font-size: clamp(28px, 4vw, 36px);

@@ -33,7 +33,6 @@ const homeLd = graph([
 <Base description={SITE_DESCRIPTION} jsonLd={homeLd}>
   <div class="wrap">
     <section class="hero">
-      <p class="eyebrow">中文独立博客 · 目录</p>
       <h1>{SITE_TAGLINE}</h1>
       <p class="lede">{SITE_DESCRIPTION}</p>
       <p class="stats">
@@ -185,13 +184,6 @@ const homeLd = graph([
 <style>
   .hero {
     padding: 64px 0 36px;
-  }
-  .eyebrow {
-    margin: 0 0 14px;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
   .hero h1 {
     font-size: clamp(30px, 4.6vw, 42px);

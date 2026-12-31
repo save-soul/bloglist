@@ -65,9 +65,7 @@ const tagLd = graph([
   jsonLd={indexable ? tagLd : undefined}
 >
   <div class="wrap page">
-    <p class="crumb"><a href="/tags/">← 全部标签</a></p>
     <header class="page-head">
-      <p class="eyebrow">标签</p>
       <h1>{group.tag}</h1>
       <p class="lede">{group.blogs.length} 个博客</p>
     </header>
@@ -136,21 +134,6 @@ const tagLd = graph([
 <style>
   .page {
     padding-top: 36px;
-  }
-  .crumb {
-    margin: 0 0 28px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .crumb a:hover {
-    color: var(--fg);
-  }
-  .eyebrow {
-    margin: 0 0 10px;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
   .page-head h1 {
     font-size: clamp(28px, 4vw, 36px);
