@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import { UPSTREAM_REPO, SITE_TITLE } from '../consts';
+import { blogs, activeBlogs, deadBlogs, generatedAt, formatDateTime } from '../lib/data';
+import { tagGroups } from '../lib/tags';
+---
+
+<Base title="关于" description={`关于${SITE_TITLE}：数据来源、状态说明与更新方式。`}>
+  <div class="wrap about">
+    <header class="head">
+      <p class="eyebrow">关于</p>
+      <h1>关于本站</h1>
+    </header>
+
+    <section>
+      <h2>这是什么</h2>
+      <p>
+        {SITE_TITLE}
+        是一个轻量的中文独立博客导航站：把分散在各处的独立博客整理成可检索的目录，提供博客主页、RSS
+        地址与标签浏览，并支持一键导出 OPML。本站只做索引与链接，不搬运文章内容，所有文章版权归各博主所有。
+      </p>
+    </section>
+
+    <section>
+      <h2>数据从哪里来</h2>
+      <p>
+        目前名单与活跃状态主要来自
+        <a href={UPSTREAM_REPO} target="_blank" rel="noopener">timqian/chinese-independent-blogs</a>
+        （MIT 许可）。本站每天拉取该仓库的 <code>blogs-original.csv</code> 与
+        <code>README.md</code>，按域名归一化去重后写入本地数据库，再导出为静态数据并构建页面。
+      </p>
+      <p>
+        本站与上游仓库没有隶属关系，也不代表官方。若你是博主，希望新增、修改或更正自己的条目，可以到上游仓库按说明提交
+        PR；本站自建的收录入口正在规划中，上线后会与上游名单并存，并优先保留本地信息。
+      </p>
+    </section>
+
+    <section>
+      <h2>状态说明</h2>
+      <ul>
+        <li><strong>活跃</strong>：出现在上游活跃列表中。</li>
+        <li>
+          <strong>疑似失效</strong>：上游 README 判定 RSS 持续抓取失败的博客，条目会附上失败原因（如 HTTP 404、证书错误等）。
+        </li>
+        <li><strong>上游已移除</strong>：曾经收录、后来不再出现在上游 CSV 中的博客，页面保留作存档。</li>
+      </ul>
+      <p>
+        目前共收录 {blogs.length} 个博客，其中活跃 {activeBlogs.length} 个、疑似失效 {deadBlogs.length} 个，共
+        {tagGroups.length} 个标签；最近一次数据同步于 {formatDateTime(generatedAt)}。
+      </p>
+    </section>
+
+    <section>
+      <h2>技术与隐私</h2>
+      <p>
+        同步工具用 Go 编写（SQLite 作为单一事实源），站点由 Astro 构建为纯静态页面，可以直接部署在 Cloudflare
+        Pages、Vercel 或任何静态托管上。页面不使用 Cookie、不加载统计脚本，也没有任何外部字体或图片请求。
+      </p>
+    </section>
+
+    <section>
+      <h2>许可与署名</h2>
+      <p>
+        名单数据来自上游仓库，遵循 MIT 许可并保留署名；本站代码同样以 MIT 许可开源，欢迎参考与复用。
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .about {
+    padding-top: 44px;
+    max-width: 700px;
+  }
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .head h1 {
+    font-size: clamp(28px, 4vw, 36px);
+  }
+  section {
+    margin-top: 36px;
+  }
+  h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  p,
+  li {
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--fg);
+  }
+  p {
+    margin: 0 0 12px;
+  }
+  ul {
+    margin: 0 0 12px;
+    padding-left: 1.2em;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line);
+  }
+  a:hover {
+    text-decoration-color: var(--accent);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    padding: 1px 5px;
+    background: var(--soft);
+    border-radius: 4px;
+  }
+</style>

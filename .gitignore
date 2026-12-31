@@ -1,0 +1,13 @@
+# Go
+/data/bloglist.exe
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+/data/snapshots/
+/data/*.png
+/data/edge-cdp/
+
+# Astro
+site/node_modules/
+site/dist/
+site/.astro/

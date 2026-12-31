@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import BlogList from '../../components/BlogList.astro';
+import { tagGroups, type TagGroup } from '../../lib/tags';
+
+export function getStaticPaths() {
+  return tagGroups.map((g) => ({ params: { slug: g.slug }, props: { group: g } }));
+}
+
+interface Props {
+  group: TagGroup;
+}
+const { group } = Astro.props;
+---
+
+<Base
+  title={`标签：${group.tag}`}
+  description={`标签「${group.tag}」下的 ${group.blogs.length} 个中文独立博客。`}
+>
+  <div class="wrap page">
+    <p class="crumb"><a href="/tags/">← 全部标签</a></p>
+    <header class="page-head">
+      <p class="eyebrow">标签</p>
+      <h1>{group.tag}</h1>
+      <p class="lede">{group.blogs.length} 个博客</p>
+    </header>
+    <div class="listwrap">
+      <BlogList items={group.blogs} />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: 36px;
+  }
+  .crumb {
+    margin: 0 0 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .crumb a:hover {
+    color: var(--fg);
+  }
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .page-head h1 {
+    font-size: clamp(28px, 4vw, 36px);
+  }
+  .lede {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .listwrap {
+    margin-top: 28px;
+  }
+</style>

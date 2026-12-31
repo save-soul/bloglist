@@ -1,0 +1,283 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogList from '../components/BlogList.astro';
+import { SITE_TAGLINE, SITE_DESCRIPTION } from '../consts';
+import {
+  blogs,
+  activeBlogs,
+  deadBlogs,
+  otherBlogs,
+  generatedAt,
+  formatDateTime,
+} from '../lib/data';
+import { tagGroups } from '../lib/tags';
+
+const ordered = [...activeBlogs, ...deadBlogs, ...otherBlogs];
+const topTags = tagGroups.slice(0, 18);
+---
+
+<Base description={SITE_DESCRIPTION}>
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">中文独立博客 · 目录</p>
+      <h1>{SITE_TAGLINE}</h1>
+      <p class="lede">{SITE_DESCRIPTION}</p>
+      <p class="stats">
+        <span><strong>{activeBlogs.length}</strong> 活跃</span>
+        <span><strong>{deadBlogs.length}</strong> 疑似失效</span>
+        <span><strong>{tagGroups.length}</strong> 标签</span>
+        <span>同步于 {formatDateTime(generatedAt)}</span>
+      </p>
+    </section>
+
+    <section class="toolbar">
+      <div class="search">
+        <input
+          id="q"
+          type="search"
+          placeholder="搜索博客名称、域名或标签…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="搜索博客"
+        />
+      </div>
+      <div class="tabs" role="group" aria-label="按状态筛选">
+        <button type="button" class="tab" data-tab="active" aria-pressed="true">
+          活跃 <em>{activeBlogs.length}</em>
+        </button>
+        <button type="button" class="tab" data-tab="dead" aria-pressed="false">
+          疑似失效 <em>{deadBlogs.length}</em>
+        </button>
+        <button type="button" class="tab" data-tab="all" aria-pressed="false">
+          全部 <em>{blogs.length}</em>
+        </button>
+      </div>
+    </section>
+
+    <div class="tagbar">
+      <span class="tagbar-label">常见标签</span>
+      {
+        topTags.map((g) => (
+          <a class="chip" href={`/tags/${g.slug}/`}>
+            {g.tag}
+            <em>{g.blogs.length}</em>
+          </a>
+        ))
+      }
+      <a class="more" href="/tags/">全部标签 →</a>
+    </div>
+
+    <p class="listhead">
+      显示 <strong id="count">{activeBlogs.length}</strong> 个
+      <span class="muted">· 默认只看活跃博客，失效与已移除条目可在「全部」中查看</span>
+    </p>
+
+    <BlogList items={ordered} searchable />
+    <p id="empty" class="empty" hidden>没有匹配的博客，换个关键词试试。</p>
+  </div>
+</Base>
+
+<script>
+  const allRows = Array.from(document.querySelectorAll<HTMLElement>('.blog-list .row'));
+  const input = document.getElementById('q') as HTMLInputElement;
+  const countEl = document.getElementById('count')!;
+  const emptyEl = document.getElementById('empty')!;
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
+  let tab = 'active';
+
+  function apply() {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const r of allRows) {
+      const okTab = tab === 'all' || r.dataset.status === tab;
+      const okQ = !q || (r.textContent ?? '').toLowerCase().includes(q);
+      const show = okTab && okQ;
+      r.hidden = !show;
+      if (show) shown++;
+    }
+    countEl.textContent = String(shown);
+    emptyEl.hidden = shown !== 0;
+    for (const t of tabs) {
+      t.setAttribute('aria-pressed', String(t.dataset.tab === tab));
+    }
+  }
+
+  for (const t of tabs) {
+    t.addEventListener('click', () => {
+      tab = t.dataset.tab || 'active';
+      apply();
+    });
+  }
+  input.addEventListener('input', apply);
+  apply();
+</script>
+
+<style>
+  .hero {
+    padding: 64px 0 36px;
+  }
+  .eyebrow {
+    margin: 0 0 14px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero h1 {
+    font-size: clamp(30px, 4.6vw, 42px);
+    max-width: 16em;
+  }
+  .lede {
+    margin: 16px 0 0;
+    max-width: 36em;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 1.75;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 24px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stats strong {
+    font-weight: 600;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .search {
+    flex: 1 1 260px;
+  }
+  .search input {
+    width: 100%;
+    padding: 9px 13px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .search input::placeholder {
+    color: var(--muted);
+  }
+  .search input:focus {
+    border-color: var(--accent);
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .tab {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .tab em {
+    font-style: normal;
+    font-size: 11.5px;
+    opacity: 0.65;
+    margin-left: 2px;
+  }
+  .tab:hover {
+    color: var(--fg);
+    border-color: var(--muted);
+  }
+  .tab[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+  .tagbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 0 4px;
+    font-size: 12.5px;
+  }
+  .tagbar-label {
+    color: var(--muted);
+    margin-right: 4px;
+    letter-spacing: 0.04em;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 10px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition: all 0.15s ease;
+  }
+  .chip em {
+    font-style: normal;
+    font-size: 11px;
+    opacity: 0.7;
+  }
+  .chip:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .more {
+    color: var(--muted);
+    margin-left: 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .listhead {
+    margin: 22px 0 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .listhead strong {
+    color: var(--fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .empty {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    .hero {
+      padding: 44px 0 26px;
+    }
+    .toolbar {
+      gap: 10px;
+    }
+    .tabs {
+      width: 100%;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+    }
+  }
+</style>

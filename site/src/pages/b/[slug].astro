@@ -1,0 +1,237 @@
+---
+import Base from '../../layouts/Base.astro';
+import { UPSTREAM_REPO } from '../../consts';
+import { blogs, STATUS_LABEL, formatDate, type Blog } from '../../lib/data';
+import { tagHref } from '../../lib/tags';
+
+export function getStaticPaths() {
+  return blogs.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+}
+
+interface Props {
+  b: Blog;
+}
+const { b } = Astro.props;
+const dead = b.status === 'dead';
+const removed = b.status === 'removed';
+---
+
+<Base
+  title={b.name}
+  description={`${b.name}（${b.host}）的博客地址、RSS 订阅与标签信息。`}
+>
+  <div class="wrap blog">
+    <p class="crumb"><a href="/">← 返回全部博客</a></p>
+
+    <header class="head">
+      <h1>{b.name}</h1>
+      <p class="host mono">{b.host}</p>
+    </header>
+
+    {
+      (dead || removed) && (
+        <p class="notice">
+          {dead
+            ? `上游将其标记为「疑似失效」${b.failReason ? `：${b.failReason}` : ''}，站点可能已无法访问或 RSS 已失效。`
+            : '该博客已从上游名单中移除，本页仅作存档保留。'}
+        </p>
+      )
+    }
+
+    <dl class="facts">
+      <div class="row">
+        <dt>状态</dt>
+        <dd><span class={`badge ${b.status}`}>{STATUS_LABEL[b.status]}</span></dd>
+      </div>
+      <div class="row">
+        <dt>博客地址</dt>
+        <dd><a class="ext" href={b.url} target="_blank" rel="noopener nofollow">{b.url}</a></dd>
+      </div>
+      <div class="row">
+        <dt>RSS</dt>
+        <dd>
+          {
+            b.feed ? (
+              <a class="ext" href={b.feed} target="_blank" rel="noopener nofollow">
+                {b.feed}
+              </a>
+            ) : (
+              <span class="muted">未提供 RSS</span>
+            )
+          }
+        </dd>
+      </div>
+      <div class="row">
+        <dt>标签</dt>
+        <dd class="tags">
+          {
+            b.tags.length > 0 ? (
+              b.tags.map((t) => <a href={tagHref(t)}>{t}</a>)
+            ) : (
+              <span class="muted">无</span>
+            )
+          }
+        </dd>
+      </div>
+      <div class="row">
+        <dt>来源</dt>
+        <dd>{b.source === 'local' ? '本站收录' : '上游名单'}</dd>
+      </div>
+      <div class="row">
+        <dt>首次收录</dt>
+        <dd>{formatDate(b.firstSeen)}</dd>
+      </div>
+    </dl>
+
+    <div class="actions">
+      <a class="btn primary" href={b.url} target="_blank" rel="noopener nofollow">访问博客 ↗</a>
+      {
+        b.feed && (
+          <a class="btn" href={b.feed} target="_blank" rel="noopener nofollow">
+            RSS 订阅
+          </a>
+        )
+      }
+    </div>
+
+    <p class="note muted">
+      名单信息来自 <a href={UPSTREAM_REPO} target="_blank" rel="noopener">上游仓库</a>；如有变更，欢迎到上游提 PR 更新。
+    </p>
+  </div>
+</Base>
+
+<style>
+  .blog {
+    padding-top: 36px;
+    max-width: 780px;
+  }
+  .crumb {
+    margin: 0 0 32px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .crumb a:hover {
+    color: var(--fg);
+  }
+  .head h1 {
+    font-size: clamp(30px, 4.4vw, 40px);
+    word-break: break-word;
+  }
+  .host {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .notice {
+    margin: 22px 0 0;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--fg);
+    background: var(--soft);
+    border-left: 2px solid var(--warn);
+    border-radius: 0 8px 8px 0;
+  }
+  .facts {
+    margin: 34px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .facts .row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 16px;
+    padding: 11px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: 12.5px;
+    padding-top: 1px;
+  }
+  .facts dd {
+    margin: 0;
+    min-width: 0;
+  }
+  .ext {
+    word-break: break-all;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+  }
+  .ext:hover {
+    text-decoration-color: var(--accent);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--fg);
+  }
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .badge.active::before {
+    background: var(--ok);
+  }
+  .badge.dead::before {
+    background: var(--warn);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .tags a {
+    padding: 1px 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .tags a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 32px 0 0;
+  }
+  .btn {
+    display: inline-block;
+    padding: 8px 18px;
+    font-size: 13.5px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--fg);
+    transition: all 0.15s ease;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn.primary {
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+  .btn.primary:hover {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .note {
+    margin: 40px 0 0;
+    font-size: 12.5px;
+  }
+  .note a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
