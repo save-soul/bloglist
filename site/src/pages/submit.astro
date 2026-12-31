@@ -38,27 +38,29 @@ const hasEmail = email !== '';
     <section class="form-sec">
       <h2>投稿信息</h2>
       <form id="submit-form" data-repo={repo} data-email={email} novalidate>
-        <div class="field">
-          <label for="f-name">博客名称 <em>*</em></label>
-          <input id="f-name" type="text" maxlength="80" placeholder="例如：某某的博客" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="f-url">博客地址 <em>*</em></label>
-          <input id="f-url" type="url" maxlength="300" placeholder="https://example.com" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="f-feed">RSS 地址</label>
-          <input
-            id="f-feed"
-            type="url"
-            maxlength="300"
-            placeholder="https://example.com/feed.xml（没有可留空）"
-            autocomplete="off"
-          />
-        </div>
-        <div class="field">
-          <label for="f-tags">标签</label>
-          <input id="f-tags" type="text" maxlength="120" placeholder="编程;生活;随笔（分号分隔，2–4 个即可）" autocomplete="off" />
+        <div class="fields">
+          <div class="field">
+            <label for="f-name">博客名称 <em>*</em></label>
+            <input id="f-name" type="text" maxlength="80" placeholder="例如：某某的博客" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f-url">博客地址 <em>*</em></label>
+            <input id="f-url" type="url" maxlength="300" placeholder="https://example.com" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f-feed">RSS 地址</label>
+            <input
+              id="f-feed"
+              type="url"
+              maxlength="300"
+              placeholder="https://example.com/feed.xml（没有可留空）"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label for="f-tags">标签</label>
+            <input id="f-tags" type="text" maxlength="120" placeholder="编程;生活;随笔（分号分隔，2–4 个即可）" autocomplete="off" />
+          </div>
         </div>
         <div class="field">
           <label for="f-contact">联系方式</label>
@@ -288,7 +290,6 @@ const hasEmail = email !== '';
 <style>
   .submit {
     padding-top: 36px;
-    max-width: 700px;
   }
   .crumb {
     margin: 0 0 28px;
@@ -343,6 +344,11 @@ const hasEmail = email !== '';
     font-size: 14px;
     line-height: 1.9;
     margin-bottom: 4px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
   .field {
     display: flex;
@@ -440,5 +446,10 @@ const hasEmail = email !== '';
   .contact a {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  @media (max-width: 640px) {
+    .fields {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
