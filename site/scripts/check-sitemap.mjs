@@ -1,5 +1,6 @@
 // 校验构建产物 site/dist/sitemap.xml 是否符合自动生成规则，防止以后改坏规则或误手动编辑。
 // 在 `npm run build` 末尾自动执行；校验失败会让构建失败（Pages / Actions 能第一时间发现）。
+// 脚本放在 site/ 内，保证 Pages 以 Root directory = site 构建时也能找到。
 //
 // 规则（与 site/src/pages/sitemap.xml.ts 一致）：
 //   1. 只含 5 个核心入口：/、/latest/、/tags/、/submit/、/about/
@@ -10,8 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const site = resolve(root, 'site');
+const site = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const consts = readFileSync(resolve(site, 'src/consts.ts'), 'utf8');
 const freshDaysMatch = consts.match(/BLOG_FRESH_DAYS\s*=\s*(\d+)/);

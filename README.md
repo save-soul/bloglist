@@ -28,7 +28,7 @@ internal/export/        导出 site/src/data/*.json、site/public/feed.opml 与 
 .github/workflows/update.yml  GitHub Actions 定时任务：sync / crawl / review pull 并自动提交数据
 .github/workflows/review.yml  GitHub Actions 手动审核：按 Issue 编号 approve / reject 并回复关闭
 scripts/data-changed.mjs 判断导出数据是否有实质变化（忽略时间戳，供 Actions 决定是否提交）
-scripts/check-sitemap.mjs 构建后校验 sitemap.xml 是否符合自动生成规则（`npm run build` 自动执行）
+site/scripts/check-sitemap.mjs 构建后校验 sitemap.xml 是否符合自动生成规则（`npm run build` 自动执行）
 data/blogs.db           SQLite 单一事实源（gitignored，注意备份）
 data/snapshots/         上游原始文件快照，仅内容变化时写入（gitignored）
 site/                   Astro 静态站
@@ -206,7 +206,7 @@ cd site && npm run build
 - `blogPosts.json`：每个博客最近 8 篇文章（仅用于构建详情页）。
 - `feed.opml`：可导入阅读器的订阅列表（活跃且有 RSS 的博客，含本地收录）。
 - `feed.xml`：站点级 RSS 2.0，聚合最新 100 篇文章（标题、原文链接、发布时间、所属博客及站内博客页 `source`）；隐藏博客与无有效链接的条目不会进入。站点所有页面 `<head>` 带 RSS autodiscovery，页脚与 `/latest/` 也有订阅入口。
-- `sitemap.xml`：由 Astro 在每次构建时按规则自动生成，**不需要也不应手动维护 URL 清单**，条数随数据自动变化。规则：只主动提交——5 个核心入口（`/`、`/latest/`、`/tags/`、`/submit/`、`/about/`）+ 活跃且最近一篇文章在 `BLOG_FRESH_DAYS`（365 天，见 `consts.ts`）内的博客页；365 天窗口以构建时刻为基准自动滚动。不提交：全部标签页（列表页，靠 `/tags/` 与站内链接发现）、`/latest/page/2/` 起的时间线深分页、疑似失效 / 长期未更新 / 尚无文章的博客页（仍可访问、可被抓取，只是不主动推送）。`robots.txt` 指向它。`npm run build` 末尾会自动运行 `scripts/check-sitemap.mjs` 校验产物是否符合上述规则（规则常量从 `consts.ts` 读取），不符合则构建失败；要调门槛只需改 `consts.ts` 里的 `BLOG_FRESH_DAYS`。
+- `sitemap.xml`：由 Astro 在每次构建时按规则自动生成，**不需要也不应手动维护 URL 清单**，条数随数据自动变化。规则：只主动提交——5 个核心入口（`/`、`/latest/`、`/tags/`、`/submit/`、`/about/`）+ 活跃且最近一篇文章在 `BLOG_FRESH_DAYS`（365 天，见 `consts.ts`）内的博客页；365 天窗口以构建时刻为基准自动滚动。不提交：全部标签页（列表页，靠 `/tags/` 与站内链接发现）、`/latest/page/2/` 起的时间线深分页、疑似失效 / 长期未更新 / 尚无文章的博客页（仍可访问、可被抓取，只是不主动推送）。`robots.txt` 指向它。`npm run build` 末尾会自动运行 `site/scripts/check-sitemap.mjs` 校验产物是否符合上述规则（规则常量从 `consts.ts` 读取），不符合则构建失败；要调门槛只需改 `consts.ts` 里的 `BLOG_FRESH_DAYS`。
 
 ### SEO 与分享
 
