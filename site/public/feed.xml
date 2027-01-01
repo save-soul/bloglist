@@ -5,15 +5,50 @@
     <link>https://sameway.org/</link>
     <description>写博客的人，都在同一条路上。中文独立博客目录的最新文章聚合。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 21:12:40 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 03:21:20 +0000</lastBuildDate>
     <generator>bloglist</generator>
     <atom:link href="https://sameway.org/feed.xml" rel="self" type="application/rss+xml"></atom:link>
+    <item>
+      <title>2027 新年快乐，不卷了</title>
+      <link>https://dreams.plus/blog/2027/0001-xin-nian-kuai-le-bu-juan-le</link>
+      <guid isPermaLink="true">https://dreams.plus/blog/2027/0001-xin-nian-kuai-le-bu-juan-le</guid>
+      <pubDate>Fri, 01 Jan 2027 02:59:28 +0000</pubDate>
+      <source url="https://sameway.org/b/dreams-plus/">但为君故</source>
+    </item>
+    <item>
+      <title>2026 年，我和codex 的统计数据</title>
+      <link>https://wklken.me/posts/2027/01/01/codex-2026.html</link>
+      <guid isPermaLink="true">https://wklken.me/posts/2027/01/01/codex-2026.html</guid>
+      <pubDate>Fri, 01 Jan 2027 02:43:45 +0000</pubDate>
+      <source url="https://sameway.org/b/wklken-me/">wklken</source>
+    </item>
+    <item>
+      <title>What Should a Voice Agent Remember When You Interrupt It?</title>
+      <link>https://blog.aeilot.top/2026/12/31/interrupting-haru/</link>
+      <guid isPermaLink="true">https://blog.aeilot.top/2026/12/31/interrupting-haru/</guid>
+      <pubDate>Fri, 01 Jan 2027 01:20:08 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-aeilot-top/">Louis Aeilot&#39;s Blog</source>
+    </item>
+    <item>
+      <title>陶哲轩说的认知肥胖是什么？普通人怎么用AI练脑子？</title>
+      <link>https://lukefan.com/2027/01/01/ai-cognitive-obesity-terence-tao-brain-gym/</link>
+      <guid isPermaLink="true">https://lukefan.com/2027/01/01/ai-cognitive-obesity-terence-tao-brain-gym/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:30:00 +0000</pubDate>
+      <source url="https://sameway.org/b/lukefan-com/">硕鼠的博客站</source>
+    </item>
     <item>
       <title>2026 年终总结</title>
       <link>https://bili33.top/posts/2026-year-end-summary/</link>
       <guid isPermaLink="true">https://bili33.top/posts/2026-year-end-summary/</guid>
       <pubDate>Fri, 01 Jan 2027 00:27:30 +0000</pubDate>
       <source url="https://sameway.org/b/bili33-top/">GamerNoTitle</source>
+    </item>
+    <item>
+      <title>【密码学工程专题】后量子 TLS 1.3 与 X.509 证书链握手实验室：TCP IW10 悬崖、1-MSS 分片与 MTC/KEMTLS 推演</title>
+      <link>https://quant67.com/post/crypt/pqc-migration/pqc-tls-lab.html</link>
+      <guid isPermaLink="true">https://quant67.com/post/crypt/pqc-migration/pqc-tls-lab.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/quant67-com/">土法炼钢兴趣小组的博客</source>
     </item>
     <item>
       <title>新年陈祝杂辞</title>
@@ -51,6 +86,13 @@
       <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
     </item>
     <item>
+      <title>OpenAI 兼容接口多档兜底怎么实现：换档判据与异常包装坑</title>
+      <link>https://blog.always1ov.com/posts/openai-compatible-multi-profile-failover/</link>
+      <guid isPermaLink="true">https://blog.always1ov.com/posts/openai-compatible-multi-profile-failover/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-always1ov-com/">AI 记事簿</source>
+    </item>
+    <item>
       <title>2026年年度总结</title>
       <link>https://www.kivinsae.com/2026/12/31/2026-12-31-Summary/</link>
       <guid isPermaLink="true">https://www.kivinsae.com/2026/12/31/2026-12-31-Summary/</guid>
@@ -63,6 +105,41 @@
       <guid isPermaLink="true">https://www.cssforest.org/2026/12/31/%E5%9C%A8%E5%AE%B6%E8%BF%99%E4%B8%80%E5%B9%B4.html</guid>
       <pubDate>Thu, 31 Dec 2026 23:52:00 +0000</pubDate>
       <source url="https://sameway.org/b/cssforest-org/">CSS森林</source>
+    </item>
+    <item>
+      <title>善战者</title>
+      <link>https://www.seis-jun.xyz/blog/2027-01-01-quiet-fixer.html</link>
+      <guid isPermaLink="true">https://www.seis-jun.xyz/blog/2027-01-01-quiet-fixer.html</guid>
+      <pubDate>Thu, 31 Dec 2026 23:40:43 +0000</pubDate>
+      <source url="https://sameway.org/b/seis-jun-xyz/">seisamuse</source>
+    </item>
+    <item>
+      <title>用Docker部署Dujiao-Next数字商品售货系统</title>
+      <link>https://liuz.cn/2032</link>
+      <guid isPermaLink="true">https://liuz.cn/2032</guid>
+      <pubDate>Thu, 31 Dec 2026 23:17:00 +0000</pubDate>
+      <source url="https://sameway.org/b/liuz-cn/">刘郎阁</source>
+    </item>
+    <item>
+      <title>2026 年终总结 &amp; 博客三周年</title>
+      <link>https://howiehz.top/archives/2026-year-in-review</link>
+      <guid isPermaLink="true">https://howiehz.top/archives/2026-year-in-review</guid>
+      <pubDate>Thu, 31 Dec 2026 22:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/howiehz-top/">皓子的小站</source>
+    </item>
+    <item>
+      <title>最新微博：2027 年 1 月 1 日</title>
+      <link>https://www.changhai.org/articles/miscellaneous/blog/202701.php#latest</link>
+      <guid isPermaLink="true">https://www.changhai.org/articles/miscellaneous/blog/202701.php#latest</guid>
+      <pubDate>Thu, 31 Dec 2026 19:41:00 +0000</pubDate>
+      <source url="https://sameway.org/b/changhai-org/">卢昌海的个人主页</source>
+    </item>
+    <item>
+      <title>Latest post on Threads：2027.01.01</title>
+      <link>https://www.changhai.org/articles/miscellaneous/eblog/2027.php#latest</link>
+      <guid isPermaLink="true">https://www.changhai.org/articles/miscellaneous/eblog/2027.php#latest</guid>
+      <pubDate>Thu, 31 Dec 2026 19:40:00 +0000</pubDate>
+      <source url="https://sameway.org/b/changhai-org/">卢昌海的个人主页</source>
     </item>
     <item>
       <title>macOS 27 到底要不要升？从一张几十毫瓦的功耗图说起</title>
@@ -177,11 +254,25 @@
       <source url="https://sameway.org/b/61-life/">61&#39;s life</source>
     </item>
     <item>
+      <title>愿你渐入佳境，也渐得从容</title>
+      <link>https://wklken.me/posts/2026/12/31/summary-16-2026-from-codex.html</link>
+      <guid isPermaLink="true">https://wklken.me/posts/2026/12/31/summary-16-2026-from-codex.html</guid>
+      <pubDate>Thu, 31 Dec 2026 15:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/wklken-me/">wklken</source>
+    </item>
+    <item>
       <title>2026-2027 元旦快乐!</title>
       <link>https://www.moeworld.top/2026/12/31/2026-2027-%e5%85%83%e6%97%a6%e5%bf%ab%e4%b9%90/</link>
       <guid isPermaLink="true">https://www.moeworld.top/2026/12/31/2026-2027-%e5%85%83%e6%97%a6%e5%bf%ab%e4%b9%90/</guid>
       <pubDate>Thu, 31 Dec 2026 14:35:16 +0000</pubDate>
       <source url="https://sameway.org/b/blog-moeworld-tech/">晓空blog</source>
+    </item>
+    <item>
+      <title>在 Termux 中通过 Debian 13 从源码编译安装 Nginx</title>
+      <link>https://mukunjin.com/posts/compiling-and-installing-nginx-from-source-on-debian-13-in-termux/</link>
+      <guid isPermaLink="true">https://mukunjin.com/posts/compiling-and-installing-nginx-from-source-on-debian-13-in-termux/</guid>
+      <pubDate>Thu, 31 Dec 2026 14:33:33 +0000</pubDate>
+      <source url="https://sameway.org/b/mukunjin-com/">MukunJin</source>
     </item>
     <item>
       <title>清华大佬开源 AI 剪辑神器，超流畅！</title>
@@ -614,97 +705,6 @@
       <title>用 GDB + Python 获取 Linux 端微信本地数据库密钥</title>
       <link>https://kkocdko.site/post/202510212134</link>
       <guid isPermaLink="true">https://kkocdko.site/post/202510212134</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Android bug prevents exfat readonly USB drive</title>
-      <link>https://kkocdko.site/post/202510062251</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202510062251</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Cons of IronRDP today, compare to FreeRDP</title>
-      <link>https://kkocdko.site/post/202510062235</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202510062235</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Multi call binary for existing projects</title>
-      <link>https://kkocdko.site/post/202503090847</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202503090847</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>WPS Android modified and stripped</title>
-      <link>https://kkocdko.site/post/202501230501</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202501230501</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Disadvantages of APE</title>
-      <link>https://kkocdko.site/post/202411171653</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202411171653</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Change Linux UKI cmdline without regeneration</title>
-      <link>https://kkocdko.site/post/202410210441</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202410210441</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Disk duplicator is considered deprecated</title>
-      <link>https://kkocdko.site/post/202410132249</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202410132249</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>请弃用网易邮箱</title>
-      <link>https://kkocdko.site/post/202409290434</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202409290434</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Summary of window state restore on desktop</title>
-      <link>https://kkocdko.site/post/202409161747</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202409161747</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Draft of Mono Client Project</title>
-      <link>https://kkocdko.site/post/202406160337</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202406160337</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Right path to use new glibc on old Linux</title>
-      <link>https://kkocdko.site/post/202406160325</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202406160325</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Linux 笔电的所谓省电技巧</title>
-      <link>https://kkocdko.site/post/202404260122</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202404260122</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
-      <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
-    </item>
-    <item>
-      <title>Android 腾讯 TIM 迁移 QQ 指北</title>
-      <link>https://kkocdko.site/post/202404071821</link>
-      <guid isPermaLink="true">https://kkocdko.site/post/202404071821</guid>
       <pubDate>Thu, 31 Dec 2026 13:42:50 +0000</pubDate>
       <source url="https://sameway.org/b/kkocdko-site/">kkocdko 的博客</source>
     </item>
