@@ -1,8 +1,8 @@
 name: Update data
 
-# 定时更新数据：SQLite 通过 Actions 缓存持久化，有实质变化才提交推送（触发站点重建）。
-# - 每小时抓取会刷新 generatedAt / lastOkAt 等时间戳，为避免消耗 Cloudflare Pages
-#   每月 500 次的构建额度，crawl 改为每 3 小时一次（约 8 次/天）。
+# 定时更新数据：SQLite 通过 Actions 缓存持久化，有实质变化才提交推送并调用 EdgeOne Pages 部署钩子。
+# - 每小时抓取会刷新 generatedAt / lastOkAt 等时间戳，为避免消耗 EdgeOne Pages
+#   的构建额度，crawl 改为每 3 小时一次（约 8 次/天）。
 on:
   schedule:
     - cron: '17 */3 * * *' # UTC 每 3 小时第 17 分（北京时间 08:17 / 11:17 / … / 05:17）：抓取到期 RSS
@@ -40,6 +40,11 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
 
       - name: Restore database cache
         uses: actions/cache/restore@v6
@@ -89,6 +94,7 @@ jobs:
       - name: Detect data changes
         id: changed
         run: |
+          set -o pipefail
           node scripts/data-changed.mjs | tee "$RUNNER_TEMP/changed.txt"
           head -1 "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
 
@@ -100,7 +106,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A site/src/data site/public/feed.xml site/public/feed.opml
+          for p in site/src/data site/public/feed.xml site/public/feed.opml; do
+            if [ -e "$p" ]; then git add -A -- "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo "暂存区没有变化，跳过提交"
             exit 0
@@ -109,12 +117,16 @@ jobs:
           git push
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # Actions 用 GITHUB_TOKEN 推送的提交不会触发 EdgeOne Pages 的推送自动部署，需显式调用部署钩子。
+      # 推送后显式调用 EdgeOne Pages 部署钩子；钩子 token 存于仓库 Secrets（EDGEONE_DEPLOY_HOOK）。
       - name: Trigger EdgeOne deploy
         if: steps.commit.outputs.pushed == 'true'
         env:
-          DEPLOY_HOOK: REDACTED
+          DEPLOY_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
         run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::未配置仓库 Secret EDGEONE_DEPLOY_HOOK，无法触发 EdgeOne Pages 部署"
+            exit 1
+          fi
           curl -fsS -m 30 --retry 3 --retry-delay 5 -X POST "$DEPLOY_HOOK"
           echo
 
