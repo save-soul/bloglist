@@ -98,6 +98,7 @@ jobs:
           head -1 "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push data
+        id: commit
         if: steps.changed.outputs.changed == 'true'
         env:
           ACTION: ${{ inputs.action }}
@@ -112,6 +113,16 @@ jobs:
           fi
           git commit -m "chore(data): 审核投稿 Issue #${ISSUE}（${ACTION}）"
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # Actions 用 GITHUB_TOKEN 推送的提交不会触发 EdgeOne Pages 的推送自动部署，需显式调用部署钩子。
+      - name: Trigger EdgeOne deploy
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          DEPLOY_HOOK: REDACTED
+        run: |
+          curl -fsS -m 30 --retry 3 --retry-delay 5 -X POST "$DEPLOY_HOOK"
+          echo
 
       - name: Save database cache
         if: always() && hashFiles('data/blogs.db') != ''
