@@ -43,15 +43,15 @@ jobs:
       NOTE: ${{ inputs.note }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
       - name: Restore database cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: data/blogs.db
           key: blogs-db-${{ github.run_id }}-${{ github.run_attempt }}
@@ -115,7 +115,7 @@ jobs:
 
       - name: Save database cache
         if: always() && hashFiles('data/blogs.db') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: data/blogs.db
           key: blogs-db-${{ github.run_id }}-${{ github.run_attempt }}
