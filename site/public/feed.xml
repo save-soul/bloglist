@@ -5,9 +5,23 @@
     <link>https://sameway.org/</link>
     <description>写博客的人，都在同一条路上。中文独立博客目录的最新文章聚合。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 01 Jan 2027 11:10:25 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 19:55:01 +0000</lastBuildDate>
     <generator>bloglist</generator>
     <atom:link href="https://sameway.org/feed.xml" rel="self" type="application/rss+xml"></atom:link>
+    <item>
+      <title>如何用 npx skills 搭配私有 Git 儲存庫管理公司內部的 Agent Skills</title>
+      <link>https://blog.miniasp.com/post/2027/01/01/private-git-agent-skills</link>
+      <guid isPermaLink="true">https://blog.miniasp.com/post/2027/01/01/private-git-agent-skills</guid>
+      <pubDate>Fri, 01 Jan 2027 19:54:35 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-miniasp-com/">The Will Will Web</source>
+    </item>
+    <item>
+      <title>万字长文复盘：一周时间增长百万的网站是如何裂变起来的</title>
+      <link>https://benx.ai/blog/xcircle-viral-growth-recap/</link>
+      <guid isPermaLink="true">https://benx.ai/blog/xcircle-viral-growth-recap/</guid>
+      <pubDate>Fri, 01 Jan 2027 19:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/benx-ai/">Dots to Line</source>
+    </item>
     <item>
       <title>给 Twikoo 评论区请一位 AI 助手</title>
       <link>https://blog.gogei.top/posts/f782fa96/</link>
@@ -16,11 +30,151 @@
       <source url="https://sameway.org/b/blog-gogei-top/">Gogei 的静默日志</source>
     </item>
     <item>
+      <title>语言只是思维的摘要：从 AI RP 上下文到人类“大模型”的一点胡思乱想</title>
+      <link>https://jiye.funcun.top/notes/3</link>
+      <guid isPermaLink="true">https://jiye.funcun.top/notes/3</guid>
+      <pubDate>Fri, 01 Jan 2027 16:37:39 +0000</pubDate>
+      <source url="https://sameway.org/b/jiye-funcun-top/">极夜System的空间站</source>
+    </item>
+    <item>
+      <title>人为什么可以被取代</title>
+      <link>https://blog.leesaitool.com/commentary/replacement</link>
+      <guid isPermaLink="true">https://blog.leesaitool.com/commentary/replacement</guid>
+      <pubDate>Fri, 01 Jan 2027 16:34:35 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-leesaitool-com/">Arthur&#39;s Review</source>
+    </item>
+    <item>
+      <title>2026</title>
+      <link>https://blog.lyunvy.top/2026/</link>
+      <guid isPermaLink="true">https://blog.lyunvy.top/2026/</guid>
+      <pubDate>Fri, 01 Jan 2027 16:20:14 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-lyunvy-top/">Lyunvy&#39;s Blog</source>
+    </item>
+    <item>
+      <title>多智能体别全员顶配：Orchestrator、Worker、Reviewer 的三权选模指南</title>
+      <link>https://geoqiao.me/blog/multi-agent-model-routing-overview/</link>
+      <guid isPermaLink="true">https://geoqiao.me/blog/multi-agent-model-routing-overview/</guid>
+      <pubDate>Fri, 01 Jan 2027 15:55:06 +0000</pubDate>
+      <source url="https://sameway.org/b/geoqiao-me/">Geo Qiao</source>
+    </item>
+    <item>
+      <title>Zine#61 - 讓生活慢下來一些、Internet Friends、高能動性</title>
+      <link>https://taxodium.ink/61.html</link>
+      <guid isPermaLink="true">https://taxodium.ink/61.html</guid>
+      <pubDate>Fri, 01 Jan 2027 15:50:00 +0000</pubDate>
+      <source url="https://sameway.org/b/taxodium-ink/">Taxodium</source>
+    </item>
+    <item>
+      <title>Now #2026.12：中年危機</title>
+      <link>https://alexhsu.com/now/2026-12</link>
+      <guid isPermaLink="true">https://alexhsu.com/now/2026-12</guid>
+      <pubDate>Fri, 01 Jan 2027 15:05:21 +0000</pubDate>
+      <source url="https://sameway.org/b/alexhsu-com/">Alex Hsu 徐小翔</source>
+    </item>
+    <item>
+      <title>Who Moved My Cheese?</title>
+      <link>https://www.geedea.pro/library/2027/who-moved-my-cheese/</link>
+      <guid isPermaLink="true">https://www.geedea.pro/library/2027/who-moved-my-cheese/</guid>
+      <pubDate>Fri, 01 Jan 2027 14:38:08 +0000</pubDate>
+      <source url="https://sameway.org/b/geedea-pro/">极客死亡计划</source>
+    </item>
+    <item>
+      <title>2027年01月01日</title>
+      <link>https://www.essay.ink/essays/woekvlkgkdszudujiwdq</link>
+      <guid isPermaLink="true">https://www.essay.ink/essays/woekvlkgkdszudujiwdq</guid>
+      <pubDate>Fri, 01 Jan 2027 14:20:59 +0000</pubDate>
+      <source url="https://sameway.org/b/essay-ink/">Ironben&#39;s essay</source>
+    </item>
+    <item>
+      <title>不用注册，也能发送超大文件：TempFile，让文件分享回归简单</title>
+      <link>https://www.harries.blog/archives/720701.html</link>
+      <guid isPermaLink="true">https://www.harries.blog/archives/720701.html</guid>
+      <pubDate>Fri, 01 Jan 2027 14:09:00 +0000</pubDate>
+      <source url="https://sameway.org/b/harries-blog/">Harries Blog™</source>
+    </item>
+    <item>
+      <title>黑科技，让安卓上直接跑 Winodws 应用程序！</title>
+      <link>https://www.ccgxk.com/984.html</link>
+      <guid isPermaLink="true">https://www.ccgxk.com/984.html</guid>
+      <pubDate>Fri, 01 Jan 2027 14:06:03 +0000</pubDate>
+      <source url="https://sameway.org/b/ccgxk-com/">独元殇</source>
+    </item>
+    <item>
+      <title>学校的文创，有点泛滥了</title>
+      <link>https://fxpai.com/article/xuexiaodewenchuangyoudianfanlanle</link>
+      <guid isPermaLink="true">https://fxpai.com/article/xuexiaodewenchuangyoudianfanlanle</guid>
+      <pubDate>Fri, 01 Jan 2027 13:47:02 +0000</pubDate>
+      <source url="https://sameway.org/b/fxpai-com/">非学·派</source>
+    </item>
+    <item>
+      <title>为了少翻几本规范，我给自己做了个给排水规范库</title>
+      <link>https://fxpai.com/article/water-design-code-library</link>
+      <guid isPermaLink="true">https://fxpai.com/article/water-design-code-library</guid>
+      <pubDate>Fri, 01 Jan 2027 13:42:22 +0000</pubDate>
+      <source url="https://sameway.org/b/fxpai-com/">非学·派</source>
+    </item>
+    <item>
+      <title>新年好</title>
+      <link>https://blog.solazy.me/20270101/</link>
+      <guid isPermaLink="true">https://blog.solazy.me/20270101/</guid>
+      <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-solazy-me/">solazy</source>
+    </item>
+    <item>
+      <title>魔法对冲的独立博客，是否还有意义</title>
+      <link>https://fxpai.com/article/mofaduichongdedulibokewoshifouhaiyouyiyi</link>
+      <guid isPermaLink="true">https://fxpai.com/article/mofaduichongdedulibokewoshifouhaiyouyiyi</guid>
+      <pubDate>Fri, 01 Jan 2027 13:12:30 +0000</pubDate>
+      <source url="https://sameway.org/b/fxpai-com/">非学·派</source>
+    </item>
+    <item>
+      <title>魔方提速卡住了？先查这 6 个瓶颈和对应练法</title>
+      <link>https://www.irubik.cn/cube/speed-plateau.html</link>
+      <guid isPermaLink="true">https://www.irubik.cn/cube/speed-plateau.html</guid>
+      <pubDate>Fri, 01 Jan 2027 13:10:16 +0000</pubDate>
+      <source url="https://sameway.org/b/irubik-cn/">irubik · 魔方与 AI 学习笔记</source>
+    </item>
+    <item>
+      <title>修修补补又一年——2027 年元旦感言</title>
+      <link>https://fxpai.com/article/xiububuyouyinian-2027nianyuandanganyan</link>
+      <guid isPermaLink="true">https://fxpai.com/article/xiububuyouyinian-2027nianyuandanganyan</guid>
+      <pubDate>Fri, 01 Jan 2027 13:03:30 +0000</pubDate>
+      <source url="https://sameway.org/b/fxpai-com/">非学·派</source>
+    </item>
+    <item>
+      <title>iOS 27.4 还有三项已公布功能没落地：密码自动改、Siri Recap 回到测试版</title>
+      <link>https://www.apple-lab.cn/ios-27-4-three-pending-features-auto-password-siri-recap/</link>
+      <guid isPermaLink="true">https://www.apple-lab.cn/ios-27-4-three-pending-features-auto-password-siri-recap/</guid>
+      <pubDate>Fri, 01 Jan 2027 13:01:41 +0000</pubDate>
+      <source url="https://sameway.org/b/apple-lab-cn/">极客沙盒 Apple Lab</source>
+    </item>
+    <item>
+      <title>2026年度总结及2027年度展望</title>
+      <link>https://likeit.dev/posts/%E7%94%9F%E6%B4%BB/2026-annual-review-and-2027-outlook/</link>
+      <guid isPermaLink="true">https://likeit.dev/posts/%E7%94%9F%E6%B4%BB/2026-annual-review-and-2027-outlook/</guid>
+      <pubDate>Fri, 01 Jan 2027 13:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/likeit-dev/">蓝色的海角</source>
+    </item>
+    <item>
       <title>科斯定理：很多外部性问题，真正的障碍是交易成本</title>
       <link>https://www.jeffjade.com/2027/01/01/268-coase-theorem/</link>
       <guid isPermaLink="true">https://www.jeffjade.com/2027/01/01/268-coase-theorem/</guid>
       <pubDate>Fri, 01 Jan 2027 12:20:00 +0000</pubDate>
       <source url="https://sameway.org/b/jeffjade-com/">晚晴幽草轩</source>
+    </item>
+    <item>
+      <title>让ChatGPT为我写的一封年度信</title>
+      <link>https://www.moeworld.top/2027/01/01/%e8%ae%a9chatgpt%e4%b8%ba%e6%88%91%e5%86%99%e7%9a%84%e4%b8%80%e5%b0%81%e5%b9%b4%e5%ba%a6%e4%bf%a1/</link>
+      <guid isPermaLink="true">https://www.moeworld.top/2027/01/01/%e8%ae%a9chatgpt%e4%b8%ba%e6%88%91%e5%86%99%e7%9a%84%e4%b8%80%e5%b0%81%e5%b9%b4%e5%ba%a6%e4%bf%a1/</guid>
+      <pubDate>Fri, 01 Jan 2027 11:58:49 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-moeworld-tech/">晓空blog</source>
+    </item>
+    <item>
+      <title>庄生晓梦迷蝴蝶</title>
+      <link>https://cavill.site/articles/the-butterfly-dream/</link>
+      <guid isPermaLink="true">https://cavill.site/articles/the-butterfly-dream/</guid>
+      <pubDate>Fri, 01 Jan 2027 11:39:11 +0000</pubDate>
+      <source url="https://sameway.org/b/cavill-site/">栖迟处</source>
     </item>
     <item>
       <title>回顧 2026 的七個問題</title>
@@ -42,6 +196,13 @@
       <guid isPermaLink="true">https://www.jackpu.com/2026/</guid>
       <pubDate>Fri, 01 Jan 2027 09:07:20 +0000</pubDate>
       <source url="https://sameway.org/b/jackpu-com/">蒲小花的博客</source>
+    </item>
+    <item>
+      <title>为何桌面台历至今未没落</title>
+      <link>https://jiangcl.com/5257</link>
+      <guid isPermaLink="true">https://jiangcl.com/5257</guid>
+      <pubDate>Fri, 01 Jan 2027 09:02:17 +0000</pubDate>
+      <source url="https://sameway.org/b/jiangcl-com/">蒙需</source>
     </item>
     <item>
       <title>每天和 AI 折腾网站，词元不够烧</title>
@@ -70,6 +231,13 @@
       <guid isPermaLink="true">https://www.seis-jun.xyz/blog/2027-01-01-parking-fee.html</guid>
       <pubDate>Fri, 01 Jan 2027 07:10:00 +0000</pubDate>
       <source url="https://sameway.org/b/seis-jun-xyz/">seisamuse</source>
+    </item>
+    <item>
+      <title>写在 2027 年的开头：You did well enough</title>
+      <link>https://www.geedea.pro/article/2026-wrapped/</link>
+      <guid isPermaLink="true">https://www.geedea.pro/article/2026-wrapped/</guid>
+      <pubDate>Fri, 01 Jan 2027 07:07:28 +0000</pubDate>
+      <source url="https://sameway.org/b/geedea-pro/">极客死亡计划</source>
     </item>
     <item>
       <title>《折光旅人》：我的第一款个人小游戏</title>
@@ -114,6 +282,13 @@
       <source url="https://sameway.org/b/wklken-me/">wklken</source>
     </item>
     <item>
+      <title>2026 年个人总结</title>
+      <link>https://blog.devtang.com/2027/01/01/2026-summary/</link>
+      <guid isPermaLink="true">https://blog.devtang.com/2027/01/01/2026-summary/</guid>
+      <pubDate>Fri, 01 Jan 2027 02:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-devtang-com/">唐巧的博客</source>
+    </item>
+    <item>
       <title>What Should a Voice Agent Remember When You Interrupt It?</title>
       <link>https://blog.aeilot.top/2026/12/31/interrupting-haru/</link>
       <guid isPermaLink="true">https://blog.aeilot.top/2026/12/31/interrupting-haru/</guid>
@@ -142,6 +317,13 @@
       <source url="https://sameway.org/b/bili33-top/">GamerNoTitle</source>
     </item>
     <item>
+      <title>筹笔驿</title>
+      <link>https://blog.wohin.me/morning/chou-bi-yi/</link>
+      <guid isPermaLink="true">https://blog.wohin.me/morning/chou-bi-yi/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-wohin-me/">Fernweh</source>
+    </item>
+    <item>
       <title>【密码学工程专题】后量子 TLS 1.3 与 X.509 证书链握手实验室：TCP IW10 悬崖、1-MSS 分片与 MTC/KEMTLS 推演</title>
       <link>https://quant67.com/post/crypt/pqc-migration/pqc-tls-lab.html</link>
       <guid isPermaLink="true">https://quant67.com/post/crypt/pqc-migration/pqc-tls-lab.html</guid>
@@ -156,11 +338,32 @@
       <source url="https://sameway.org/b/iluc-cn/">涵哲子居</source>
     </item>
     <item>
+      <title>见班级乱象有感</title>
+      <link>https://iluc.cn/posts/2027-01-01-01/</link>
+      <guid isPermaLink="true">https://iluc.cn/posts/2027-01-01-01/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/iluc-cn/">涵哲子居</source>
+    </item>
+    <item>
       <title>2026下半年研究速递</title>
       <link>https://yufree.cn/cn/2027/01/01/2026/</link>
       <guid isPermaLink="true">https://yufree.cn/cn/2027/01/01/2026/</guid>
       <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
       <source url="https://sameway.org/b/yufree-cn/">于淼</source>
+    </item>
+    <item>
+      <title>Horizon 简报 · 2027-01-01</title>
+      <link>https://peagothedreamer.github.io/horizon/2027-01-01/</link>
+      <guid isPermaLink="true">https://peagothedreamer.github.io/horizon/2027-01-01/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/peagothedreamer-github-io/">peago · 空想家</source>
+    </item>
+    <item>
+      <title>传闻：苹果 2027 第一波新品 2 月就来，现在买还是等</title>
+      <link>https://yggf.net/apple-first-2027-products-rumors-buy-or-wait/</link>
+      <guid isPermaLink="true">https://yggf.net/apple-first-2027-products-rumors-buy-or-wait/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/yggf-net/">一个果粉</source>
     </item>
     <item>
       <title>编程 Agent 为什么会误诊问题：强线索锚定、前提验证与 Harness 设计</title>
@@ -289,6 +492,13 @@
       <source url="https://sameway.org/b/mokeyjay-com/">Mokeyjay&#39;s Blog</source>
     </item>
     <item>
+      <title>年终总结</title>
+      <link>https://mabbs.github.io/2027/01/01/summary.html</link>
+      <guid isPermaLink="true">https://mabbs.github.io/2027/01/01/summary.html</guid>
+      <pubDate>Thu, 31 Dec 2026 16:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/mabbs-github-io/">Mayx的博客</source>
+    </item>
+    <item>
       <title>迎着风，就得奔跑！</title>
       <link>https://www.himiku.com/archives/seitokainoana.html</link>
       <guid isPermaLink="true">https://www.himiku.com/archives/seitokainoana.html</guid>
@@ -364,6 +574,13 @@
       <guid isPermaLink="true">https://happyfou.com/posts/claude-code-cmd-v-paste-image/</guid>
       <pubDate>Thu, 31 Dec 2026 15:17:32 +0000</pubDate>
       <source url="https://sameway.org/b/happyfou-com/">元否的研究室</source>
+    </item>
+    <item>
+      <title>秋风过长廊，疏灯照薄霜——2026 年终总结</title>
+      <link>https://xingwangzhe.fun/posts/fybh2026/</link>
+      <guid isPermaLink="true">https://xingwangzhe.fun/posts/fybh2026/</guid>
+      <pubDate>Thu, 31 Dec 2026 15:10:39 +0000</pubDate>
+      <source url="https://sameway.org/b/xingwangzhe-fun/">姓王者的博客</source>
     </item>
     <item>
       <title>2026 Recap</title>
@@ -488,223 +705,6 @@
       <title>逻辑解构 | 秩序的帽子戏法</title>
       <link>https://blog.reincarnatey.net/2025/0905-hat-problem/</link>
       <guid isPermaLink="true">https://blog.reincarnatey.net/2025/0905-hat-problem/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | 初学打字标准指法常见问题的自我 Q&amp;A</title>
-      <link>https://blog.reincarnatey.net/2025/0720-typing-qa/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/0720-typing-qa/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>逻辑解构 | 真实与谎言的守门人</title>
-      <link>https://blog.reincarnatey.net/2025/0704-doorkeeper-problem/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/0704-doorkeeper-problem/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>逻辑解构 | 默契硬币</title>
-      <link>https://blog.reincarnatey.net/2025/0630-2coin-problem/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/0630-2coin-problem/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | USTC 强基计划游记</title>
-      <link>https://blog.reincarnatey.net/2025/0618-ustc-qj/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/0618-ustc-qj/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>随笔杂谈 | 2025 新春快乐</title>
-      <link>https://blog.reincarnatey.net/2025/new-year-2025/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/new-year-2025/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | NOIP 2024 游记</title>
-      <link>https://blog.reincarnatey.net/2024/noip2024/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/noip2024/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | CSP-S 2024 复赛游记</title>
-      <link>https://blog.reincarnatey.net/2024/1109-csps2024/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/1109-csps2024/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>建站技术 | 我的链接页面是如何实现的？</title>
-      <link>https://blog.reincarnatey.net/2024/0803-my-links-page/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0803-my-links-page/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | Cloudflare 邮箱收到邮件时转发至多个邮箱</title>
-      <link>https://blog.reincarnatey.net/2024/0803-cloudflare-email-worker-forward-more/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0803-cloudflare-email-worker-forward-more/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>建站技术 | 如何让 Bing 必应收录你的网站图标</title>
-      <link>https://blog.reincarnatey.net/2024/0802-bing-crawl-website-icon/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0802-bing-crawl-website-icon/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | Windows 删除文件/文件夹提示“找不到该项目”</title>
-      <link>https://blog.reincarnatey.net/2024/0729-del-stubborn-files/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0729-del-stubborn-files/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>随笔杂谈 | 博客二三事</title>
-      <link>https://blog.reincarnatey.net/2024/0722-sth-on-blog/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0722-sth-on-blog/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>建站技术 | 使博客更好地接入 Waline</title>
-      <link>https://blog.reincarnatey.net/2024/0719-better-waline/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0719-better-waline/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | OneIndex 伪静态配置以及迁移到 PHP8.2</title>
-      <link>https://blog.reincarnatey.net/2024/0718-oneindex-migrate-to-php-8/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0718-oneindex-migrate-to-php-8/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | Windows 下 PHP 开启 curl 扩展</title>
-      <link>https://blog.reincarnatey.net/2024/0718-windows-php-curl/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0718-windows-php-curl/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | QQNT 聊天记录导出</title>
-      <link>https://blog.reincarnatey.net/2024/0707-qqnt-history-export/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0707-qqnt-history-export/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | CEIC2024 游记</title>
-      <link>https://blog.reincarnatey.net/2024/0707-ceic2024/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0707-ceic2024/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | YIIC2024 游记</title>
-      <link>https://blog.reincarnatey.net/2024/0616-yiic2024/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0616-yiic2024/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | bilibili 远古弹幕查看</title>
-      <link>https://blog.reincarnatey.net/2024/0607-bilibili-old-danmuku/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0607-bilibili-old-danmuku/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | 旧版本 QQ 聊天记录导出</title>
-      <link>https://blog.reincarnatey.net/2024/0607-qq-history-recovery/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0607-qq-history-recovery/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | 省选联考 2024 游记</title>
-      <link>https://blog.reincarnatey.net/2024/0303-gdoi2024/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0303-gdoi2024/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | Win11 输入法切换语言快捷键失效</title>
-      <link>https://blog.reincarnatey.net/2024/0216-win11-language-bug-fix/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/0216-win11-language-bug-fix/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>随笔杂谈 | 2024 新春快乐！</title>
-      <link>https://blog.reincarnatey.net/2024/new-year-2024/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2024/new-year-2024/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | 为 MuMu 模拟器 12 安装 HttpCanary 证书</title>
-      <link>https://blog.reincarnatey.net/2023/1231-mumu12-install-ca/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/1231-mumu12-install-ca/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | ripgrep(rg) 如何排除文件夹</title>
-      <link>https://blog.reincarnatey.net/2023/1210-rg-exclude-dir/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/1210-rg-exclude-dir/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | OneIndex 首页出现 HTTP ERROR 500</title>
-      <link>https://blog.reincarnatey.net/2023/1209-oneindex-fix/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/1209-oneindex-fix/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | NOIP 备赛停课日记</title>
-      <link>https://blog.reincarnatey.net/2023/1030-noip-study-diary/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/1030-noip-study-diary/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | CSP-S 2023 复赛游记</title>
-      <link>https://blog.reincarnatey.net/2023/1022-csps2023-2/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/1022-csps2023-2/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>拾光纪行 | CSP-S 2023 初赛游记</title>
-      <link>https://blog.reincarnatey.net/2023/0916-csps2023/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/0916-csps2023/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | MVVM架构中事件(Event)的正确处理方式</title>
-      <link>https://blog.reincarnatey.net/2023/mvvm-liveevent/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/mvvm-liveevent/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | Android中LayoutInflater读取attr颜色属性报错:Failed to resolve attribute at index 77: TypedValue{t=0x2/d=0x7f030107 a=-1}</title>
-      <link>https://blog.reincarnatey.net/2023/0122-android-theme-attr/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2023/0122-android-theme-attr/</guid>
       <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
       <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
     </item>
