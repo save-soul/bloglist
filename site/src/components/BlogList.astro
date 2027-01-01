@@ -6,8 +6,10 @@ interface Props {
   searchable?: boolean;
   /** 初始只显示前 N 条（其余带 hidden 属性，由页面脚本“显示更多”展开）；0 表示全部显示。 */
   pageSize?: number;
+  /** 输出 data-name / data-updated，供首页按名称重新排序。 */
+  sortable?: boolean;
 }
-const { items, searchable = false, pageSize = 0 } = Astro.props;
+const { items, searchable = false, pageSize = 0, sortable = false } = Astro.props;
 
 const statusAttr = (s: Blog['status']) => (s === 'active' || s === 'dead' ? s : 'other');
 const searchKey = (b: Blog) => `${b.name} ${b.host} ${b.tags.join(' ')}`.toLowerCase();
@@ -20,6 +22,8 @@ const searchKey = (b: Blog) => `${b.name} ${b.host} ${b.tags.join(' ')}`.toLower
         class="row"
         data-status={searchable ? statusAttr(b.status) : undefined}
         data-k={searchable ? searchKey(b) : undefined}
+        data-name={sortable ? b.name : undefined}
+        data-updated={sortable && b.latestPostAt ? String(Date.parse(b.latestPostAt) || 0) : undefined}
         hidden={pageSize > 0 && i >= pageSize}
       >
         <div class="row-main">

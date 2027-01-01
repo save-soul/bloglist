@@ -103,13 +103,19 @@ const homeLd = graph([
       <a class="more" href="/tags/">全部标签 →</a>
     </div>
 
-    <p class="listhead">
-      匹配 <strong id="count">{activeBlogs.length}</strong> 个 · 已显示
-      <strong id="shown">{initialShown}</strong> 个
-      <span class="muted">· 默认只看活跃博客，失效与已移除条目可在「全部」中查看</span>
-    </p>
+    <div class="listbar">
+      <p class="listhead">
+        匹配 <strong id="count">{activeBlogs.length}</strong> 个 · 已显示
+        <strong id="shown">{initialShown}</strong> 个
+        <span class="muted">· 默认只看活跃博客，失效与已移除条目可在「全部」中查看</span>
+      </p>
+      <div class="sort" role="group" aria-label="排序方式">
+        <button type="button" class="sort-btn" data-sort="updated" aria-pressed="true">最近更新</button>
+        <button type="button" class="sort-btn" data-sort="name" aria-pressed="false">名称</button>
+      </div>
+    </div>
 
-    <BlogList items={ordered} searchable pageSize={PAGE_SIZE} />
+    <BlogList items={ordered} searchable sortable pageSize={PAGE_SIZE} />
     <button type="button" id="more" class="more-btn" data-page={PAGE_SIZE} hidden>显示更多</button>
     <p id="empty" class="empty" hidden>没有匹配的博客，换个关键词试试。</p>
   </div>
@@ -117,15 +123,52 @@ const homeLd = graph([
 
 <script>
   const PAGE = Number((document.getElementById('more') as HTMLButtonElement | null)?.dataset.page) || 60;
-  const allRows = Array.from(document.querySelectorAll<HTMLElement>('.blog-list .row'));
+  let allRows = Array.from(document.querySelectorAll<HTMLElement>('.blog-list .row'));
+  const listEl = document.querySelector<HTMLElement>('.blog-list');
   const input = document.getElementById('q') as HTMLInputElement;
   const countEl = document.getElementById('count')!;
   const shownEl = document.getElementById('shown')!;
   const moreBtn = document.getElementById('more') as HTMLButtonElement | null;
   const emptyEl = document.getElementById('empty')!;
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
+  const sortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.sort-btn'));
+  const collator = new Intl.Collator('zh-Hans-CN', {
+    sensitivity: 'base',
+    numeric: true,
+    ignorePunctuation: true,
+  });
   let tab = 'active';
   let visible = PAGE;
+  let sortMode: 'updated' | 'name' = 'updated';
+
+  const rankOf = (r: HTMLElement) =>
+    r.dataset.status === 'active' ? 0 : r.dataset.status === 'dead' ? 1 : 2;
+
+  // 服务端已按「活跃优先 + 最近更新倒序」渲染；这里支持切到按名称排序。
+  function sortRows(mode: 'updated' | 'name') {
+    if (!listEl) return;
+    const arr = allRows.slice();
+    arr.sort((a, b) => {
+      const dr = rankOf(a) - rankOf(b);
+      if (dr !== 0) return dr;
+      if (mode === 'updated') {
+        const ua = Number(a.dataset.updated || 0);
+        const ub = Number(b.dataset.updated || 0);
+        if (ua !== ub) return ub - ua;
+      }
+      return collator.compare(a.dataset.name || '', b.dataset.name || '');
+    });
+    const frag = document.createDocumentFragment();
+    for (const r of arr) frag.appendChild(r);
+    listEl.appendChild(frag);
+    allRows = arr;
+  }
+
+  function syncSortButtons(mode: 'updated' | 'name') {
+    for (const b of sortBtns) {
+      b.setAttribute('aria-pressed', String(b.dataset.sort === mode));
+    }
+  }
 
   function apply(reset = true) {
     if (reset) visible = PAGE;
@@ -175,10 +218,32 @@ const homeLd = graph([
     else url.searchParams.delete('q');
     history.replaceState(null, '', url);
   });
-  // 支持通过 /?q=关键词 进入时直接带出搜索结果（WebSite SearchAction 目标）。
-  const initialQuery = new URLSearchParams(location.search).get('q');
-  if (initialQuery) {
-    input.value = initialQuery;
+  for (const b of sortBtns) {
+    b.addEventListener('click', () => {
+      const mode: 'updated' | 'name' = b.dataset.sort === 'name' ? 'name' : 'updated';
+      if (mode === sortMode) return;
+      sortMode = mode;
+      syncSortButtons(mode);
+      sortRows(mode);
+      apply();
+      const url = new URL(location.href);
+      if (mode === 'name') url.searchParams.set('sort', 'name');
+      else url.searchParams.delete('sort');
+      history.replaceState(null, '', url);
+    });
+  }
+  // 支持通过 /?q=关键词 进入时直接带出搜索结果（WebSite SearchAction 目标）；
+  // ?sort=name 直接以名称排序展示。
+  const params = new URLSearchParams(location.search);
+  const initialQuery = params.get('q');
+  const initialSort = params.get('sort') === 'name' ? 'name' : 'updated';
+  if (initialSort === 'name') {
+    sortMode = 'name';
+    syncSortButtons('name');
+    sortRows('name');
+  }
+  if (initialQuery || initialSort === 'name') {
+    if (initialQuery) input.value = initialQuery;
     apply();
   } else {
     // 初始状态已由服务端渲染（活跃 tab、前 PAGE 条可见、计数正确），这里只补「显示更多」按钮，
@@ -390,10 +455,39 @@ const homeLd = graph([
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .listhead {
+  .listbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     margin: 22px 0 10px;
+  }
+  .listhead {
+    margin: 0;
     font-size: 13px;
     color: var(--muted);
+  }
+  .sort {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 12.5px;
+  }
+  .sort-btn {
+    padding: 0;
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .sort-btn:hover {
+    color: var(--fg);
+  }
+  .sort-btn[aria-pressed='true'] {
+    color: var(--fg);
+    font-weight: 600;
   }
   .listhead strong {
     color: var(--fg);
