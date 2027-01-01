@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { UPSTREAM_REPO, SITE_TITLE } from '../consts';
+import { UPSTREAM_REPO, SITE_TITLE, SITE_REPO } from '../consts';
 import { blogs, activeBlogs, deadBlogs, generatedAt, formatDateTime } from '../lib/data';
 import { totalPosts, crawledBlogs } from '../lib/posts';
 import { tagGroups } from '../lib/tags';
@@ -98,7 +98,8 @@ const aboutLd = graph([
     <section>
       <h2>许可与署名</h2>
       <p>
-        名单数据来自上游仓库，遵循 MIT 许可并保留署名；本站代码同样以 MIT 许可开源，欢迎参考与复用。
+        名单数据来自上游仓库，遵循 MIT 许可并保留署名；本站代码同样以 MIT 许可开源，见
+        <a href={`https://github.com/${SITE_REPO}`} target="_blank" rel="noopener">github.com/{SITE_REPO}</a>，欢迎参考与复用。
       </p>
     </section>
   </div>
