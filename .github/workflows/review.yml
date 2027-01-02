@@ -44,6 +44,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: actions/setup-go@v7
@@ -99,9 +101,9 @@ jobs:
       - name: Detect data changes
         id: changed
         run: |
-          set -o pipefail
+          set -euo pipefail
           node scripts/data-changed.mjs | tee "$RUNNER_TEMP/changed.txt"
-          head -1 "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
+          grep -m1 '^changed=' "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push data
         id: commit
@@ -120,8 +122,17 @@ jobs:
             exit 0
           fi
           git commit -m "chore(data): 审核投稿 Issue #${ISSUE}（${ACTION}）"
-          git push
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            if [ "$i" = 3 ]; then
+              echo "::error::git push 连续 3 次失败"
+              exit 1
+            fi
+            git pull --rebase origin main
+          done
 
       # 推送后显式调用 EdgeOne Pages 部署钩子；钩子 token 存于仓库 Secrets（EDGEONE_DEPLOY_HOOK）。
       - name: Trigger EdgeOne deploy
