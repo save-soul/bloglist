@@ -5,9 +5,37 @@
     <link>https://sameway.org/</link>
     <description>写博客的人，都在同一条路上。中文独立博客目录的最新文章聚合。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 01:14:05 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 02:00:34 +0000</lastBuildDate>
     <generator>bloglist</generator>
     <atom:link href="https://sameway.org/feed.xml" rel="self" type="application/rss+xml"></atom:link>
+    <item>
+      <title>具体到人｜出海获客课第 2 讲</title>
+      <link>https://www.sagasu.art/posts/seo-course-02-find-the-exact-user</link>
+      <guid isPermaLink="true">https://www.sagasu.art/posts/seo-course-02-find-the-exact-user</guid>
+      <pubDate>Sat, 02 Jan 2027 01:07:09 +0000</pubDate>
+      <source url="https://sameway.org/b/sagasu-art/">Sagasu</source>
+    </item>
+    <item>
+      <title>按喇叭的司机</title>
+      <link>https://www.seis-jun.xyz/blog/2027-01-02-wait-for-greenlight.html</link>
+      <guid isPermaLink="true">https://www.seis-jun.xyz/blog/2027-01-02-wait-for-greenlight.html</guid>
+      <pubDate>Fri, 01 Jan 2027 23:59:43 +0000</pubDate>
+      <source url="https://sameway.org/b/seis-jun-xyz/">seisamuse</source>
+    </item>
+    <item>
+      <title>休息</title>
+      <link>https://www.seis-jun.xyz/blog/2027-01-02-rest.html</link>
+      <guid isPermaLink="true">https://www.seis-jun.xyz/blog/2027-01-02-rest.html</guid>
+      <pubDate>Fri, 01 Jan 2027 23:40:43 +0000</pubDate>
+      <source url="https://sameway.org/b/seis-jun-xyz/">seisamuse</source>
+    </item>
+    <item>
+      <title>内向的人如何打造个人品牌（附 AI 长期记忆挖掘方案）</title>
+      <link>https://flypig.xyz/archives/151.html</link>
+      <guid isPermaLink="true">https://flypig.xyz/archives/151.html</guid>
+      <pubDate>Fri, 01 Jan 2027 21:27:21 +0000</pubDate>
+      <source url="https://sameway.org/b/flypig-xyz/">阅读·阅己</source>
+    </item>
     <item>
       <title>如何用 npx skills 搭配私有 Git 儲存庫管理公司內部的 Agent Skills</title>
       <link>https://blog.miniasp.com/post/2027/01/01/private-git-agent-skills</link>
@@ -245,6 +273,13 @@
       <guid isPermaLink="true">https://www.dqzboy.com/20520.html</guid>
       <pubDate>Fri, 01 Jan 2027 06:23:55 +0000</pubDate>
       <source url="https://sameway.org/b/dqzboy-com/">浅时光博客</source>
+    </item>
+    <item>
+      <title>2026年，出门三次，把博客重做了一遍</title>
+      <link>https://bluehe.cn/archives/2026-year-in-review</link>
+      <guid isPermaLink="true">https://bluehe.cn/archives/2026-year-in-review</guid>
+      <pubDate>Fri, 01 Jan 2027 05:02:00 +0000</pubDate>
+      <source url="https://sameway.org/b/bluehe-cn/">云心怀鹤</source>
     </item>
     <item>
       <title>片刻：2027 新年快乐！整点烟花看看</title>
@@ -670,41 +705,6 @@
       <title>踩坑记录 | Windows11 硬件服务异常、移动文件卡死、无法打开硬件管理器、系统信息不显示 cpu 和存储和 RAM 频率等问题</title>
       <link>https://blog.reincarnatey.net/2026/0315-win11-service-bug/</link>
       <guid isPermaLink="true">https://blog.reincarnatey.net/2026/0315-win11-service-bug/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>随笔杂谈 | 媒体因何无损</title>
-      <link>https://blog.reincarnatey.net/2026/0110-why-lossless/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2026/0110-why-lossless/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | ArtTS 异步回调中 Toast 和 Dialog 不显示的解决方法与可能原因</title>
-      <link>https://blog.reincarnatey.net/2025/1202-arkts-async-toast-dialog/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/1202-arkts-async-toast-dialog/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>踩坑记录 | nvm 安装 node 显示 error installing 24.11.1: Node.js v24.11.1 is not yet released or is not available for download yet.</title>
-      <link>https://blog.reincarnatey.net/2025/1202-nvm-install-fail/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/1202-nvm-install-fail/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>学习笔记 | Cloudflare 邮箱实现自动回复</title>
-      <link>https://blog.reincarnatey.net/2025/1202-cloudflare-worker-email-auto-reply/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/1202-cloudflare-worker-email-auto-reply/</guid>
-      <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
-    </item>
-    <item>
-      <title>逻辑解构 | 秩序的帽子戏法</title>
-      <link>https://blog.reincarnatey.net/2025/0905-hat-problem/</link>
-      <guid isPermaLink="true">https://blog.reincarnatey.net/2025/0905-hat-problem/</guid>
       <pubDate>Thu, 31 Dec 2026 13:42:56 +0000</pubDate>
       <source url="https://sameway.org/b/blog-reincarnatey-net/">失迹の博客</source>
     </item>
