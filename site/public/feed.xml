@@ -5,9 +5,16 @@
     <link>https://sameway.org/</link>
     <description>写博客的人，都在同一条路上。中文独立博客目录的最新文章聚合。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 10:28:39 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 18:27:34 +0000</lastBuildDate>
     <generator>bloglist</generator>
     <atom:link href="https://sameway.org/feed.xml" rel="self" type="application/rss+xml"></atom:link>
+    <item>
+      <title>用 AI 把 4 条气候科普视频发到 9 个平台：账号、发布与复核的一天</title>
+      <link>https://www.irubik.cn/ai/ai-multiplatform-climate-publish.html</link>
+      <guid isPermaLink="true">https://www.irubik.cn/ai/ai-multiplatform-climate-publish.html</guid>
+      <pubDate>Sat, 02 Jan 2027 18:11:56 +0000</pubDate>
+      <source url="https://sameway.org/b/irubik-cn/">irubik · 魔方与 AI 学习笔记</source>
+    </item>
     <item>
       <title>Token 篝火：订阅额度/Token 用不完？干脆一把火烧掉</title>
       <link>https://mok.moe/p/TokenBonfire</link>
@@ -16,11 +23,102 @@
       <source url="https://sameway.org/b/mokeyjay-com/">Mokeyjay&#39;s Blog</source>
     </item>
     <item>
+      <title>律师调取户籍全流程指南（汇总版）：从查找身份证号到派出所调档【附全部模板】</title>
+      <link>https://2019527.xyz/</link>
+      <guid isPermaLink="true">https://2019527.xyz/</guid>
+      <pubDate>Sat, 02 Jan 2027 16:30:00 +0000</pubDate>
+      <source url="https://sameway.org/b/2019527-xyz/">王志满律师个人博客</source>
+    </item>
+    <item>
+      <title>💯内网穿透</title>
+      <link>https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4/%F0%9F%92%AF%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F.md</link>
+      <guid isPermaLink="true">https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4/%F0%9F%92%AF%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F.md</guid>
+      <pubDate>Sat, 02 Jan 2027 16:14:32 +0000</pubDate>
+      <source url="https://sameway.org/b/xn--9myv52d-xn--udsye-art/">GallantTarry</source>
+    </item>
+    <item>
+      <title>你关掉的开关，管不到那条路</title>
+      <link>https://lu.wiki/blog/2027-01-03-codex-privacy-switch-bypass/</link>
+      <guid isPermaLink="true">https://lu.wiki/blog/2027-01-03-codex-privacy-switch-bypass/</guid>
+      <pubDate>Sat, 02 Jan 2027 16:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/lu-wiki/">迷鹿 MiLu · Leo Lu</source>
+    </item>
+    <item>
+      <title>💯HTTP与HTTPS加密与证书</title>
+      <link>https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4/%F0%9F%92%AFHTTP%E4%B8%8EHTTPS%E5%8A%A0%E5%AF%86%E4%B8%8E%E8%AF%81%E4%B9%A6.md</link>
+      <guid isPermaLink="true">https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4/%F0%9F%92%AFHTTP%E4%B8%8EHTTPS%E5%8A%A0%E5%AF%86%E4%B8%8E%E8%AF%81%E4%B9%A6.md</guid>
+      <pubDate>Sat, 02 Jan 2027 15:59:23 +0000</pubDate>
+      <source url="https://sameway.org/b/xn--9myv52d-xn--udsye-art/">GallantTarry</source>
+    </item>
+    <item>
+      <title>关于梅森旋转的事</title>
+      <link>https://dreams.plus/blog/2027/0003-about-the-mersenne-twister</link>
+      <guid isPermaLink="true">https://dreams.plus/blog/2027/0003-about-the-mersenne-twister</guid>
+      <pubDate>Sat, 02 Jan 2027 15:49:52 +0000</pubDate>
+      <source url="https://sameway.org/b/dreams-plus/">但为君故</source>
+    </item>
+    <item>
+      <title>💯Linux用Vim编译C语言</title>
+      <link>https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/Geek%E7%A9%BA%E9%97%B4/%F0%9F%92%AFLinux%E7%94%A8Vim%E7%BC%96%E8%AF%91C%E8%AF%AD%E8%A8%80.md</link>
+      <guid isPermaLink="true">https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/Geek%E7%A9%BA%E9%97%B4/%F0%9F%92%AFLinux%E7%94%A8Vim%E7%BC%96%E8%AF%91C%E8%AF%AD%E8%A8%80.md</guid>
+      <pubDate>Sat, 02 Jan 2027 15:43:11 +0000</pubDate>
+      <source url="https://sameway.org/b/xn--9myv52d-xn--udsye-art/">GallantTarry</source>
+    </item>
+    <item>
+      <title>最近对 Agent 的七个想法</title>
+      <link>https://cubxxw.com/zh/ai-agent/posts/agent-notes/</link>
+      <guid isPermaLink="true">https://cubxxw.com/zh/ai-agent/posts/agent-notes/</guid>
+      <pubDate>Sat, 02 Jan 2027 15:32:00 +0000</pubDate>
+      <source url="https://sameway.org/b/cubxxw-com/">Xinwei&#39;s Blog</source>
+    </item>
+    <item>
+      <title>律师如何调取南昌市西湖区个体工商户及公司的工商档案</title>
+      <link>https://2019527.xyz/</link>
+      <guid isPermaLink="true">https://2019527.xyz/</guid>
+      <pubDate>Sat, 02 Jan 2027 15:28:00 +0000</pubDate>
+      <source url="https://sameway.org/b/2019527-xyz/">王志满律师个人博客</source>
+    </item>
+    <item>
+      <title>江西省交通事故赔偿计算指南（2026—2027年度）</title>
+      <link>https://2019527.xyz/</link>
+      <guid isPermaLink="true">https://2019527.xyz/</guid>
+      <pubDate>Sat, 02 Jan 2027 14:50:00 +0000</pubDate>
+      <source url="https://sameway.org/b/2019527-xyz/">王志满律师个人博客</source>
+    </item>
+    <item>
+      <title>热衷于的博客年终总结</title>
+      <link>https://zooyoo.top/article/78/</link>
+      <guid isPermaLink="true">https://zooyoo.top/article/78/</guid>
+      <pubDate>Sat, 02 Jan 2027 14:40:00 +0000</pubDate>
+      <source url="https://sameway.org/b/zooyoo-top/">热衷于的博客</source>
+    </item>
+    <item>
+      <title>只有 154 个字节的超迷你 AI 模型！</title>
+      <link>https://www.ccgxk.com/985.html</link>
+      <guid isPermaLink="true">https://www.ccgxk.com/985.html</guid>
+      <pubDate>Sat, 02 Jan 2027 14:15:39 +0000</pubDate>
+      <source url="https://sameway.org/b/ccgxk-com/">独元殇</source>
+    </item>
+    <item>
       <title>2027：我们往没什么人的地方走了44趟</title>
       <link>https://macin.org/2027/01/02/2026-zong-jie/</link>
       <guid isPermaLink="true">https://macin.org/2027/01/02/2026-zong-jie/</guid>
       <pubDate>Sat, 02 Jan 2027 14:00:57 +0000</pubDate>
       <source url="https://sameway.org/b/macin-org/">Macin</source>
+    </item>
+    <item>
+      <title>Safari 漏洞代码公开 14 小时就被做成攻击工具：没更新的 iPhone 打开网页就可能中招</title>
+      <link>https://www.apple-lab.cn/safari-%e6%bc%8f%e6%b4%9e%e4%bb%a3%e7%a0%81%e5%85%ac%e5%bc%80-14-%e5%b0%8f%e6%97%b6%e5%b0%b1%e8%a2%ab%e5%81%9a%e6%88%90%e6%94%bb%e5%87%bb%e5%b7%a5%e5%85%b7%ef%bc%9a%e6%b2%a1%e6%9b%b4%e6%96%b0%e7%9a%84/</link>
+      <guid isPermaLink="true">https://www.apple-lab.cn/safari-%e6%bc%8f%e6%b4%9e%e4%bb%a3%e7%a0%81%e5%85%ac%e5%bc%80-14-%e5%b0%8f%e6%97%b6%e5%b0%b1%e8%a2%ab%e5%81%9a%e6%88%90%e6%94%bb%e5%87%bb%e5%b7%a5%e5%85%b7%ef%bc%9a%e6%b2%a1%e6%9b%b4%e6%96%b0%e7%9a%84/</guid>
+      <pubDate>Sat, 02 Jan 2027 13:04:15 +0000</pubDate>
+      <source url="https://sameway.org/b/apple-lab-cn/">极客沙盒 Apple Lab</source>
+    </item>
+    <item>
+      <title>💯虚拟专用网络VPN隧道加密技术</title>
+      <link>https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4/%F0%9F%92%AF%E8%99%9A%E6%8B%9F%E4%B8%93%E7%94%A8%E7%BD%91%E7%BB%9CVPN%E9%9A%A7%E9%81%93%E5%8A%A0%E5%AF%86%E6%8A%80%E6%9C%AF.md</link>
+      <guid isPermaLink="true">https://xn--9myv52d.xn--udsye.art/#/%E6%B5%B7%E5%BA%95%E5%AE%9D%E8%97%8F/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4/%F0%9F%92%AF%E8%99%9A%E6%8B%9F%E4%B8%93%E7%94%A8%E7%BD%91%E7%BB%9CVPN%E9%9A%A7%E9%81%93%E5%8A%A0%E5%AF%86%E6%8A%80%E6%9C%AF.md</guid>
+      <pubDate>Sat, 02 Jan 2027 10:40:19 +0000</pubDate>
+      <source url="https://sameway.org/b/xn--9myv52d-xn--udsye-art/">GallantTarry</source>
     </item>
     <item>
       <title>融资约两亿的 AI 笔记 Mem 要关了，我被自己的一条旧笔记打了脸</title>
@@ -98,6 +196,20 @@
       <guid isPermaLink="true">https://leimao.github.io/essay/2026%E5%B9%B4%E8%B7%91%E6%AD%A5%E6%80%BB%E7%BB%93/</guid>
       <pubDate>Sat, 02 Jan 2027 08:00:00 +0000</pubDate>
       <source url="https://sameway.org/b/leimao-github-io/">Lei Mao&#39;s Log Book</source>
+    </item>
+    <item>
+      <title>新年新气象: Muse破甲与手机控制Agent</title>
+      <link>https://www.sekyoro.top/2027/01/02/%E6%96%B0%E5%B9%B4%E6%96%B0%E6%B0%94%E8%B1%A1-Muse%E7%A0%B4%E7%94%B2%E4%B8%8E%E6%89%8B%E6%9C%BA%E6%8E%A7%E5%88%B6Agent/</link>
+      <guid isPermaLink="true">https://www.sekyoro.top/2027/01/02/%E6%96%B0%E5%B9%B4%E6%96%B0%E6%B0%94%E8%B1%A1-Muse%E7%A0%B4%E7%94%B2%E4%B8%8E%E6%89%8B%E6%9C%BA%E6%8E%A7%E5%88%B6Agent/</guid>
+      <pubDate>Sat, 02 Jan 2027 07:48:41 +0000</pubDate>
+      <source url="https://sameway.org/b/sekyoro-top/">Sekyoro的博客小屋</source>
+    </item>
+    <item>
+      <title>（不只是）影像记录：回顾2026</title>
+      <link>https://blog.yukiakari.net/2027/01/image-of-2026/</link>
+      <guid isPermaLink="true">https://blog.yukiakari.net/2027/01/image-of-2026/</guid>
+      <pubDate>Sat, 02 Jan 2027 07:25:01 +0000</pubDate>
+      <source url="https://sameway.org/b/blog-cysi-me/">Cysime Moflu</source>
     </item>
     <item>
       <title>2026 年度总结：想法可以变成现实</title>
@@ -182,6 +294,20 @@
       <guid isPermaLink="true">https://u1-lab.xiaoxia.io/antiproton/</guid>
       <pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
       <source url="https://sameway.org/b/u1-lab-xiaoxia-io/">Tony&#39;s Lab</source>
+    </item>
+    <item>
+      <title>Horizon 简报 · 2027-01-02</title>
+      <link>https://peagothedreamer.github.io/horizon/2027-01-02/</link>
+      <guid isPermaLink="true">https://peagothedreamer.github.io/horizon/2027-01-02/</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/peagothedreamer-github-io/">peago · 空想家</source>
+    </item>
+    <item>
+      <title>iPhone 能查你 2026 去过哪：到访地点这样看</title>
+      <link>https://yggf.net/apple-maps-visited-places-2026-history/</link>
+      <guid isPermaLink="true">https://yggf.net/apple-maps-visited-places-2026-history/</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/yggf-net/">一个果粉</source>
     </item>
     <item>
       <title>有曝光没点击怎么办：按 GSC 查询词改标题、描述与内链</title>
@@ -273,6 +399,13 @@
       <guid isPermaLink="true">https://blog.lyunvy.top/2026/</guid>
       <pubDate>Fri, 01 Jan 2027 16:20:14 +0000</pubDate>
       <source url="https://sameway.org/b/blog-lyunvy-top/">Lyunvy&#39;s Blog</source>
+    </item>
+    <item>
+      <title>《哲学研究》导读：语言游戏、规则与内在体验</title>
+      <link>https://lucifer.ren/blog/2027/01/02/philosophical-investigations/</link>
+      <guid isPermaLink="true">https://lucifer.ren/blog/2027/01/02/philosophical-investigations/</guid>
+      <pubDate>Fri, 01 Jan 2027 16:00:00 +0000</pubDate>
+      <source url="https://sameway.org/b/lucifer-ren/">lucifer的网络博客</source>
     </item>
     <item>
       <title>X 的推荐系统是如何设计和实现的</title>
@@ -574,139 +707,6 @@
       <guid isPermaLink="true">https://iluc.cn/posts/2027-01-01-00/</guid>
       <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
       <source url="https://sameway.org/b/iluc-cn/">涵哲子居</source>
-    </item>
-    <item>
-      <title>见班级乱象有感</title>
-      <link>https://iluc.cn/posts/2027-01-01-01/</link>
-      <guid isPermaLink="true">https://iluc.cn/posts/2027-01-01-01/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/iluc-cn/">涵哲子居</source>
-    </item>
-    <item>
-      <title>2026下半年研究速递</title>
-      <link>https://yufree.cn/cn/2027/01/01/2026/</link>
-      <guid isPermaLink="true">https://yufree.cn/cn/2027/01/01/2026/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/yufree-cn/">于淼</source>
-    </item>
-    <item>
-      <title>Horizon 简报 · 2027-01-01</title>
-      <link>https://peagothedreamer.github.io/horizon/2027-01-01/</link>
-      <guid isPermaLink="true">https://peagothedreamer.github.io/horizon/2027-01-01/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/peagothedreamer-github-io/">peago · 空想家</source>
-    </item>
-    <item>
-      <title>传闻：苹果 2027 第一波新品 2 月就来，现在买还是等</title>
-      <link>https://yggf.net/apple-first-2027-products-rumors-buy-or-wait/</link>
-      <guid isPermaLink="true">https://yggf.net/apple-first-2027-products-rumors-buy-or-wait/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/yggf-net/">一个果粉</source>
-    </item>
-    <item>
-      <title>编程 Agent 为什么会误诊问题：强线索锚定、前提验证与 Harness 设计</title>
-      <link>https://perrinyong.com/notes/agent-harness-context-overflow-retrospective/</link>
-      <guid isPermaLink="true">https://perrinyong.com/notes/agent-harness-context-overflow-retrospective/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
-    </item>
-    <item>
-      <title>从“君子不器”到后 AI 时代的黑客精神：技术人如何自处</title>
-      <link>https://perrinyong.com/notes/keep-your-identity-small-hacker-spirit/</link>
-      <guid isPermaLink="true">https://perrinyong.com/notes/keep-your-identity-small-hacker-spirit/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
-    </item>
-    <item>
-      <title>如何评估 Agent Harness：OpenCode 与 Codex 排查上下文溢出实录</title>
-      <link>https://perrinyong.com/notes/agent-harness-context-overflow-case-study/</link>
-      <guid isPermaLink="true">https://perrinyong.com/notes/agent-harness-context-overflow-case-study/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
-    </item>
-    <item>
-      <title>See The Forest 见林：面向人类与 AI Agent 的知识网络演化与博客系统</title>
-      <link>https://perrinyong.com/notes/see-the-forest-knowledge-network-evolution-blog-system/</link>
-      <guid isPermaLink="true">https://perrinyong.com/notes/see-the-forest-knowledge-network-evolution-blog-system/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/perrinyong-com/">石心 · 见林知识笔记</source>
-    </item>
-    <item>
-      <title>OpenAI 兼容接口多档兜底怎么实现：换档判据与异常包装坑</title>
-      <link>https://blog.always1ov.com/posts/openai-compatible-multi-profile-failover/</link>
-      <guid isPermaLink="true">https://blog.always1ov.com/posts/openai-compatible-multi-profile-failover/</guid>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/blog-always1ov-com/">AI 记事簿</source>
-    </item>
-    <item>
-      <title>2026年年度总结</title>
-      <link>https://www.kivinsae.com/2026/12/31/2026-12-31-Summary/</link>
-      <guid isPermaLink="true">https://www.kivinsae.com/2026/12/31/2026-12-31-Summary/</guid>
-      <pubDate>Thu, 31 Dec 2026 23:59:59 +0000</pubDate>
-      <source url="https://sameway.org/b/kivinsae-com/">Kivinsae&#39;s Nest</source>
-    </item>
-    <item>
-      <title>『在家』这一年</title>
-      <link>https://www.cssforest.org/2026/12/31/%E5%9C%A8%E5%AE%B6%E8%BF%99%E4%B8%80%E5%B9%B4.html</link>
-      <guid isPermaLink="true">https://www.cssforest.org/2026/12/31/%E5%9C%A8%E5%AE%B6%E8%BF%99%E4%B8%80%E5%B9%B4.html</guid>
-      <pubDate>Thu, 31 Dec 2026 23:52:00 +0000</pubDate>
-      <source url="https://sameway.org/b/cssforest-org/">CSS森林</source>
-    </item>
-    <item>
-      <title>善战者</title>
-      <link>https://www.seis-jun.xyz/blog/2027-01-01-quiet-fixer.html</link>
-      <guid isPermaLink="true">https://www.seis-jun.xyz/blog/2027-01-01-quiet-fixer.html</guid>
-      <pubDate>Thu, 31 Dec 2026 23:40:43 +0000</pubDate>
-      <source url="https://sameway.org/b/seis-jun-xyz/">seisamuse</source>
-    </item>
-    <item>
-      <title>2026冬：明年大概率还是熬</title>
-      <link>https://macin.org/2026/12/31/202610/</link>
-      <guid isPermaLink="true">https://macin.org/2026/12/31/202610/</guid>
-      <pubDate>Thu, 31 Dec 2026 23:36:06 +0000</pubDate>
-      <source url="https://sameway.org/b/macin-org/">Macin</source>
-    </item>
-    <item>
-      <title>用Docker部署Dujiao-Next数字商品售货系统</title>
-      <link>https://liuz.cn/2032</link>
-      <guid isPermaLink="true">https://liuz.cn/2032</guid>
-      <pubDate>Thu, 31 Dec 2026 23:17:00 +0000</pubDate>
-      <source url="https://sameway.org/b/liuz-cn/">刘郎阁</source>
-    </item>
-    <item>
-      <title>2026 年终总结 &amp; 博客三周年</title>
-      <link>https://howiehz.top/archives/2026-year-in-review</link>
-      <guid isPermaLink="true">https://howiehz.top/archives/2026-year-in-review</guid>
-      <pubDate>Thu, 31 Dec 2026 22:00:00 +0000</pubDate>
-      <source url="https://sameway.org/b/howiehz-top/">皓子的小站</source>
-    </item>
-    <item>
-      <title>最新微博：2027 年 1 月 1 日</title>
-      <link>https://www.changhai.org/articles/miscellaneous/blog/202701.php#latest</link>
-      <guid isPermaLink="true">https://www.changhai.org/articles/miscellaneous/blog/202701.php#latest</guid>
-      <pubDate>Thu, 31 Dec 2026 19:41:00 +0000</pubDate>
-      <source url="https://sameway.org/b/changhai-org/">卢昌海的个人主页</source>
-    </item>
-    <item>
-      <title>Latest post on Threads：2027.01.01</title>
-      <link>https://www.changhai.org/articles/miscellaneous/eblog/2027.php#latest</link>
-      <guid isPermaLink="true">https://www.changhai.org/articles/miscellaneous/eblog/2027.php#latest</guid>
-      <pubDate>Thu, 31 Dec 2026 19:40:00 +0000</pubDate>
-      <source url="https://sameway.org/b/changhai-org/">卢昌海的个人主页</source>
-    </item>
-    <item>
-      <title>macOS 27 到底要不要升？从一张几十毫瓦的功耗图说起</title>
-      <link>https://styunlen.cn/archives/post-1985.html</link>
-      <guid isPermaLink="true">https://styunlen.cn/archives/post-1985.html</guid>
-      <pubDate>Thu, 31 Dec 2026 19:28:48 +0000</pubDate>
-      <source url="https://sameway.org/b/styunlen-cn/">九仞之行</source>
-    </item>
-    <item>
-      <title>谨贺新年 2027</title>
-      <link>https://v1sta.xyz/artworks/v1sta-2027-new-year/</link>
-      <guid isPermaLink="true">https://v1sta.xyz/artworks/v1sta-2027-new-year/</guid>
-      <pubDate>Thu, 31 Dec 2026 19:01:55 +0000</pubDate>
-      <source url="https://sameway.org/b/v1sta-xyz/">景の域</source>
     </item>
   </channel>
 </rss>
